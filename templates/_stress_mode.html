@@ -1,0 +1,219 @@
+{# Exam Stress Mode panel: daily check-in, lighter day, focus timer with break reminders. Included by sprint.html. #}
+{% if wellbeing and wellbeing.show %}
+<style>
+    .sm-panel { margin-bottom: 1.5rem; padding: 1.25rem; }
+    .sm-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.9rem; }
+    .sm-title { font-size: 1rem; font-weight: 700; color: var(--ts-text); }
+    .sm-sub { font-size: 0.8rem; color: var(--ts-text-secondary); }
+    .sm-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.25rem; }
+    @media (max-width: 860px) { .sm-grid { grid-template-columns: 1fr; } }
+    .sm-levels { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.35rem 0 0.8rem; }
+    .sm-level { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; min-width: 74px; padding: 0.45rem 0.5rem;
+        border-radius: 10px; border: 1px solid var(--ts-border); background: var(--ts-card-bg); color: var(--ts-text); cursor: pointer; font: inherit; }
+    .sm-level .sm-emoji { font-size: 1.35rem; line-height: 1; }
+    .sm-level .sm-lbl { font-size: 0.7rem; color: var(--ts-text-secondary); }
+    .sm-level[aria-pressed="true"] { border-color: var(--ts-primary); box-shadow: 0 0 0 2px var(--ts-primary) inset; }
+    .sm-level:hover { border-color: var(--ts-primary); }
+    .sm-level:focus-visible, .sm-btn:focus-visible { outline: 3px solid var(--ts-primary); outline-offset: 2px; }
+    .sm-banner { border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.84rem; line-height: 1.45; margin-bottom: 0.8rem;
+        border: 1px solid var(--ts-border); color: var(--ts-text); }
+    .sm-banner.sm-light { border-color: var(--ts-success); background: rgba(16, 185, 129, 0.1); }
+    .sm-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+    .sm-steps li { font-size: 0.82rem; color: var(--ts-text); padding: 0.4rem 0.6rem; border-radius: 8px; border: 1px solid var(--ts-border); }
+    .sm-steps li.sm-opt { color: var(--ts-text-secondary); border-style: dashed; }
+    .sm-opt-tag { font-size: 0.68rem; font-weight: 700; color: var(--ts-text-secondary); text-transform: uppercase; margin-right: 0.35rem; }
+    .sm-week { display: flex; gap: 0.35rem; margin-top: 0.8rem; align-items: flex-end; }
+    .sm-week span { display: flex; flex-direction: column; align-items: center; font-size: 0.68rem; color: var(--ts-text-secondary); min-width: 30px; }
+    .sm-week b { font-size: 1.05rem; font-weight: 400; }
+    .sm-timer { border: 1px solid var(--ts-border); border-radius: 12px; padding: 1rem; text-align: center; }
+    .sm-phase { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ts-primary); }
+    .sm-phase.sm-break { color: var(--ts-success); }
+    .sm-clock { font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ts-text); margin: 0.15rem 0; }
+    .sm-block { font-size: 0.78rem; color: var(--ts-text-secondary); margin-bottom: 0.7rem; }
+    .sm-actions { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+    .sm-btn { width: auto; padding: 0.4rem 0.9rem; font-size: 0.8rem; }
+    .sm-review { margin-top: 0.8rem; font-size: 0.8rem; color: var(--ts-text-secondary); }
+    .sm-review a { color: var(--ts-primary); font-weight: 600; }
+    .sm-toast { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 9999; max-width: 320px; padding: 0.8rem 1rem; border-radius: 12px;
+        background: var(--ts-card-bg); color: var(--ts-text); border: 1px solid var(--ts-success); box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        font-size: 0.85rem; display: none; }
+    .sm-toast.sm-show { display: block; }
+    @media (prefers-reduced-motion: no-preference) { .sm-toast.sm-show { animation: smIn 0.25s ease-out; } }
+    @keyframes smIn { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+</style>
+
+<section class="ts-card sm-panel" id="stressModePanel" aria-labelledby="smTitle"
+         data-focus="{{ wellbeing.focus_minutes }}" data-break="{{ wellbeing.break_minutes }}" data-blocks="{{ wellbeing.blocks }}">
+    <div class="sm-head">
+        <div>
+            <div class="sm-title" id="smTitle">🧘 Exam Stress Mode</div>
+            <div class="sm-sub">Check in once a day. Your plan for Day {{ wellbeing.current_day }} adapts to how you feel.</div>
+        </div>
+        {% if wellbeing.level %}
+        <div class="sm-sub">Today: <b>{{ wellbeing.emoji }} {{ wellbeing.label }}</b></div>
+        {% endif %}
+    </div>
+
+    <div class="sm-grid">
+        <div>
+            <div class="sm-sub" id="smAsk">How stressed do you feel about studying today?</div>
+            <div class="sm-levels" role="group" aria-labelledby="smAsk">
+                {% for lv in wellbeing.levels %}
+                <button type="button" class="sm-level" data-level="{{ lv.value }}"
+                        aria-pressed="{{ 'true' if wellbeing.level == lv.value else 'false' }}"
+                        aria-label="{{ lv.value }} of 5: {{ lv.label }}">
+                    <span class="sm-emoji" aria-hidden="true">{{ lv.emoji }}</span>
+                    <span class="sm-lbl">{{ lv.label }}</span>
+                </button>
+                {% endfor %}
+            </div>
+
+            <div class="sm-banner {{ 'sm-light' if wellbeing.is_light else '' }}" role="status">
+                {% if wellbeing.is_light %}<b>Lighter day.</b> {% endif %}{{ wellbeing.message }}
+                {% if wellbeing.is_light and wellbeing.minutes_saved %} That is {{ wellbeing.minutes_saved }} min less than a normal day.{% endif %}
+            </div>
+
+            {% if wellbeing.is_learning_day and (wellbeing.steps or wellbeing.optional_steps) %}
+            <div class="sm-sub" style="margin-bottom: 0.35rem; font-weight: 600;">Today's small steps</div>
+            <ul class="sm-steps">
+                {% for s in wellbeing.steps %}<li>{{ s }}</li>{% endfor %}
+                {% for s in wellbeing.optional_steps %}<li class="sm-opt"><span class="sm-opt-tag">Optional today</span>{{ s }}</li>{% endfor %}
+            </ul>
+            {% elif wellbeing.current_day == 5 %}
+            <div class="sm-sub">Gateway exam day: one warm-up focus block, a break, then the exam. The exam itself does not change.</div>
+            {% elif wellbeing.current_day == 6 %}
+            <div class="sm-sub">Voice interview day: rehearse out loud for one focus block, rest, then start.</div>
+            {% endif %}
+
+            <div class="sm-week" aria-label="Your stress check-ins for the last 7 days">
+                {% for d in wellbeing.recent %}
+                <span title="{{ d.date }}"><b aria-hidden="true">{{ d.emoji }}</b>{{ d.label }}<span class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">{{ d.level ~ ' of 5' if d.level else 'no check-in' }}</span></span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div>
+            <div class="sm-timer" role="timer" aria-labelledby="smPhase">
+                <div class="sm-phase" id="smPhase">Focus</div>
+                <div class="sm-clock" id="smClock">{{ '%02d' % wellbeing.focus_minutes }}:00</div>
+                <div class="sm-block" id="smBlock">Block 1 of {{ wellbeing.blocks }} · breaks {{ wellbeing.break_minutes }} min</div>
+                <div class="sm-actions">
+                    <button type="button" class="btn-ts btn-ts-primary sm-btn" id="smStart">▶ Start focus</button>
+                    <button type="button" class="btn-ts sm-btn" id="smReset" style="border: 1px solid var(--ts-border);">↺ Reset</button>
+                </div>
+            </div>
+            <div class="sm-review">
+                {% if wellbeing.due_reviews %}
+                🔁 {{ wellbeing.due_reviews }} review card{{ 's' if wellbeing.due_reviews != 1 }} due.
+                {% if wellbeing.is_light and wellbeing.review_cap < wellbeing.due_reviews %}Do just {{ wellbeing.review_cap }} today; the rest will wait.{% endif %}
+                <a href="/fsrs_review">Open Daily Review</a>
+                {% else %}
+                🔁 No review cards due. Nice.
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+<div class="sm-toast" id="smToast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+    // Re-run safe: the SPA router re-executes inline scripts on every navigation.
+    if (window.__smTimer) { clearInterval(window.__smTimer); window.__smTimer = null; }
+    const panel = document.getElementById('stressModePanel');
+    if (!panel) return;
+
+    panel.querySelectorAll('.sm-level').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+            const level = parseInt(btn.dataset.level, 10);
+            panel.querySelectorAll('.sm-level').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+            try {
+                const res = await fetch('/sprint/checkin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ level: level })
+                });
+                const data = await res.json();
+                if (data.status === 'success') { window.location.reload(); }
+                else { toast(data.message || 'Could not save your check-in.'); }
+            } catch (e) {
+                toast('Could not save your check-in. Check your connection and try again.');
+            }
+        });
+    });
+
+    const FOCUS = parseInt(panel.dataset.focus, 10) * 60;
+    const BREAK = parseInt(panel.dataset.break, 10) * 60;
+    const BLOCKS = parseInt(panel.dataset.blocks, 10);
+    const clock = document.getElementById('smClock');
+    const phaseEl = document.getElementById('smPhase');
+    const blockEl = document.getElementById('smBlock');
+    const startBtn = document.getElementById('smStart');
+    const resetBtn = document.getElementById('smReset');
+
+    let phase = 'focus', block = 1, left = FOCUS, running = false;
+
+    function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+    function render() {
+        clock.textContent = fmt(left);
+        phaseEl.textContent = phase === 'focus' ? 'Focus' : (phase === 'done' ? 'Done for today' : 'Break');
+        phaseEl.classList.toggle('sm-break', phase !== 'focus');
+        blockEl.textContent = phase === 'done'
+            ? 'All ' + BLOCKS + ' blocks finished. Rest well.'
+            : 'Block ' + block + ' of ' + BLOCKS + ' · breaks ' + (BREAK / 60) + ' min';
+        startBtn.textContent = running ? '⏸ Pause' : (phase === 'break' ? '▶ Start break' : '▶ Start focus');
+        startBtn.disabled = phase === 'done';
+    }
+    function toast(msg) {
+        const t = document.getElementById('smToast');
+        if (!t) return;
+        t.textContent = msg; t.classList.add('sm-show');
+        clearTimeout(window.__smToastT);
+        window.__smToastT = setTimeout(() => t.classList.remove('sm-show'), 8000);
+    }
+    function chime() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.frequency.value = 660; g.gain.setValueAtTime(0.0001, ctx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + 0.05);
+            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.9);
+            o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 1);
+        } catch (e) { /* sound is optional */ }
+    }
+    function notify(msg) {
+        toast(msg); chime();
+        if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+            try { new Notification('StudySphere', { body: msg }); } catch (e) { /* optional */ }
+        }
+    }
+    function stop() { running = false; clearInterval(window.__smTimer); window.__smTimer = null; render(); }
+    function tick() {
+        if (!document.body.contains(clock)) { stop(); return; }  // panel left the page
+        left -= 1;
+        if (left > 0) { render(); return; }
+        if (phase === 'focus') {
+            if (block >= BLOCKS) { phase = 'done'; left = 0; stop(); notify('Last focus block done. That is enough for today. Well done!'); return; }
+            phase = 'break'; left = BREAK;
+            notify('Break time: stand up, stretch, drink some water. Back in ' + (BREAK / 60) + ' min.');
+        } else {
+            phase = 'focus'; block += 1; left = FOCUS;
+            notify('Break over. Focus block ' + block + ' of ' + BLOCKS + ' starts now.');
+        }
+        render();
+    }
+
+    startBtn.addEventListener('click', function () {
+        if (running) { stop(); return; }
+        if ('Notification' in window && Notification.permission === 'default') {
+            try { Notification.requestPermission(); } catch (e) { /* optional */ }
+        }
+        running = true;
+        window.__smTimer = setInterval(tick, 1000);
+        render();
+    });
+    resetBtn.addEventListener('click', function () { stop(); phase = 'focus'; block = 1; left = FOCUS; render(); });
+    render();
+})();
+</script>
+{% endif %}

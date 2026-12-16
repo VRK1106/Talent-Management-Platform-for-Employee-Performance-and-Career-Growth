@@ -4486,6 +4486,23 @@ def sprint_page():
         
     ref_files = final_ref_files
 
+    # Exam Stress Mode: shape today's load from the student's check-in (plan itself is never changed)
+    from src.wellbeing import plan_day, get_recent_checkins, levels_for_template, light_minutes_saved
+    current_day = user_sprint.get('current_day', 1)
+    recent_checkins = get_recent_checkins(emp_id)
+    today_level = recent_checkins[-1]['level']
+    try:
+        due_reviews = get_due_and_new_counts(emp_id).get('due', 0)
+    except Exception:
+        due_reviews = 0
+    today_tasks = tasks.get(f'day{current_day}', []) if view_week_num == current_active_week else []
+    wellbeing = plan_day(today_tasks, today_level, current_day, due_reviews)
+    wellbeing['minutes_saved'] = light_minutes_saved(plan_day(today_tasks, None, current_day), wellbeing)
+    wellbeing['recent'] = recent_checkins
+    wellbeing['levels'] = levels_for_template()
+    wellbeing['current_day'] = current_day
+    wellbeing['show'] = view_week_num == current_active_week and current_day <= 6
+
     return render_template(
         'sprint.html',
         active_page='sprint',
@@ -4500,7 +4517,8 @@ def sprint_page():
         all_docs=all_docs,
         user_role=user_role,
         week_plans_summary=week_plans_summary,
-        view_week_num=view_week_num
+        view_week_num=view_week_num,
+        wellbeing=wellbeing
     )
 
 
@@ -4727,6 +4745,23 @@ def sprint_advance_day():
     progress = round((next_day / 6.0) * 100.0, 1) if next_day <= 6 else 100.0
     update_sprint_progress(emp_id, progress)
     return jsonify({'status': 'success', 'current_day': next_day, 'progress': progress})
+
+@app.route('/sprint/checkin', methods=['POST'])
+@login_required
+def sprint_checkin():
+    """Exam Stress Mode: record today's 1-5 stress level for the logged-in student."""
+    user_info = session.get('user_info', {}) or {}
+    emp_id = user_info.get('employee_id')
+    if not emp_id:
+        return jsonify({'status': 'error', 'message': 'Not signed in.'}), 401
+    payload = request.get_json(silent=True) or {}
+    level = payload.get('level')
+    if not isinstance(level, int) or isinstance(level, bool) or not 1 <= level <= 5:
+        return jsonify({'status': 'error', 'message': 'level must be a whole number from 1 to 5.'}), 400
+    from src.sprints import get_sprint
+    from src.wellbeing import save_checkin
+    save_checkin(emp_id, level, get_sprint(emp_id).get('current_day', 1))
+    return jsonify({'status': 'success', 'level': level})
 
 @app.route('/sprint/take_day5_exam', methods=['GET', 'POST'])
 @login_required

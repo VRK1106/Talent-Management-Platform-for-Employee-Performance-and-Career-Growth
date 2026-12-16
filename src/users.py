@@ -110,6 +110,21 @@ def init_db() -> None:
             """
         )
 
+        # Create stress_checkins table (Exam Stress Mode: one check-in per student per day)
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS stress_checkins (
+                user_id TEXT NOT NULL,
+                checkin_date TEXT NOT NULL,
+                sprint_day INTEGER,
+                level INTEGER NOT NULL CHECK(level BETWEEN 1 AND 5),
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(user_id, checkin_date),
+                FOREIGN KEY(user_id) REFERENCES users(employee_id)
+            )
+            """
+        )
+
         # Create qa_errors table
         cursor.execute(
             """
