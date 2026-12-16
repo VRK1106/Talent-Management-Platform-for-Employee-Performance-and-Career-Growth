@@ -104,6 +104,8 @@ def get_all_available_documents() -> list[str]:
 
 app = Flask(__name__, static_folder='assets', static_url_path='/assets')
 app.jinja_env.globals['REWRITE_LANGUAGES'] = REWRITE_LANGUAGES
+# Display names for stored role values (the stored values stay 'trainee' / 'admin')
+app.jinja_env.globals['ROLE_LABELS'] = {'trainee': 'Student', 'admin': 'Teacher'}
 from datetime import timedelta
 app.secret_key = os.environ.get('SECRET_KEY', 'tsm_super_secret_key_123!')
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(hours=24)

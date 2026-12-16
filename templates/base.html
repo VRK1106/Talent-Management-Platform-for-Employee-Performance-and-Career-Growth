@@ -8,6 +8,62 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Main Style Sheet -->
     <link rel="stylesheet" href="/assets/styles.css">
+    <!-- Reading comfort & accessibility (text size, dyslexia-friendly font, focus, reduced motion) -->
+    <style>
+        html[data-ss-text="large"] { font-size: 112.5%; }
+        html[data-ss-text="xlarge"] { font-size: 125%; }
+        html.ss-dyslexia body, html.ss-dyslexia body *:not(code):not(pre):not(kbd):not(samp) {
+            font-family: Verdana, Tahoma, "Comic Sans MS", sans-serif !important;
+            letter-spacing: 0.035em; word-spacing: 0.12em;
+        }
+        html.ss-dyslexia body p, html.ss-dyslexia body li, html.ss-dyslexia .message-text { line-height: 1.75 !important; }
+        :focus-visible { outline: 3px solid var(--ts-primary, #6366f1) !important; outline-offset: 2px; }
+        .ss-skip { position: absolute; left: 0.75rem; top: -3rem; z-index: 10000; padding: 0.5rem 0.9rem; border-radius: 8px;
+            background: var(--ts-primary, #6366f1); color: #fff; font-weight: 700; text-decoration: none; }
+        .ss-skip:focus { top: 0.75rem; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+        }
+    </style>
+    <script>
+        // Apply saved reading preferences before first paint.
+        (function () {
+            try {
+                var t = localStorage.getItem('ss-text-size');
+                if (t === 'large' || t === 'xlarge') document.documentElement.setAttribute('data-ss-text', t);
+                if (localStorage.getItem('ss-dyslexia') === 'on') document.documentElement.classList.add('ss-dyslexia');
+            } catch (e) { /* storage blocked: keep defaults */ }
+        })();
+        var SS_TEXT_SIZES = [['normal', 'Normal'], ['large', 'Large'], ['xlarge', 'Extra large']];
+        function ssSyncReadingButtons() {
+            var root = document.documentElement;
+            var cur = root.getAttribute('data-ss-text') || 'normal';
+            var name = (SS_TEXT_SIZES.find(function (x) { return x[0] === cur; }) || SS_TEXT_SIZES[0])[1];
+            var tl = document.getElementById('ss-text-size-label');
+            if (tl) tl.textContent = 'Text size: ' + name;
+            var dys = root.classList.contains('ss-dyslexia');
+            var db = document.getElementById('ss-dyslexia-btn');
+            if (db) db.setAttribute('aria-pressed', dys ? 'true' : 'false');
+            var dl = document.getElementById('ss-dyslexia-label');
+            if (dl) dl.textContent = 'Easy-read font: ' + (dys ? 'On' : 'Off');
+        }
+        function ssCycleTextSize() {
+            var root = document.documentElement;
+            var cur = root.getAttribute('data-ss-text') || 'normal';
+            var i = SS_TEXT_SIZES.findIndex(function (x) { return x[0] === cur; });
+            var next = SS_TEXT_SIZES[(i + 1) % SS_TEXT_SIZES.length][0];
+            if (next === 'normal') root.removeAttribute('data-ss-text'); else root.setAttribute('data-ss-text', next);
+            try { localStorage.setItem('ss-text-size', next); } catch (e) {}
+            ssSyncReadingButtons();
+        }
+        function ssToggleDyslexia() {
+            var on = document.documentElement.classList.toggle('ss-dyslexia');
+            try { localStorage.setItem('ss-dyslexia', on ? 'on' : 'off'); } catch (e) {}
+            ssSyncReadingButtons();
+        }
+        document.addEventListener('DOMContentLoaded', ssSyncReadingButtons);
+    </script>
     <!-- DOMPurify -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     
@@ -540,6 +596,7 @@
     {% block head %}{% endblock %}
 </head>
 <body>
+    <a class="ss-skip" href="#spa-content-area">Skip to main content</a>
 
     <!-- 1. Custom Sidebar -->
     {% if session.get('authenticated') and not session.get('taking_assignment_id') %}
@@ -551,7 +608,7 @@
             <img class="sb-logo-img" src="/assets/logo.png" alt="StudySphere logo">
             <div class="sb-brand-text">
                 <div class="sb-brand-title" style="font-size: 0.88rem; line-height: 1.2;">StudySphere</div>
-                <div class="sb-brand-sub" style="font-size: 0.62rem; color: #94a3b8;">AI Study Coach for Students &amp; Teachers</div>
+                <div class="sb-brand-sub" style="font-size: 0.62rem; color: #94a3b8;">AI Study Coach</div>
             </div>
         </div>
 
@@ -564,7 +621,7 @@
                 <div class="sb-profile-name">{{ session.get('current_user') }}</div>
                 <div class="sb-profile-meta">
                     {{ session.get('user_info', {}).get('domain', 'General')|capitalize }}
-                    &middot; <span class="sb-badge">{{ session.get('user_role')|upper }}</span>
+                    &middot; <span class="sb-badge">{{ ROLE_LABELS.get(session.get('user_role'), session.get('user_role'))|upper }}</span>
                 </div>
             </div>
         </div>
@@ -656,10 +713,10 @@
                         {% endif %}
                         {{ s.title }}
                     </a>
-                    <a href="/assistant/session/rename?id={{ s.session_id }}" title="Rename" style="text-decoration:none;font-size:0.78rem;padding:0.25rem;display:inline-flex;align-items:center;color:var(--ts-text-secondary);transition:color 0.2s;">
+                    <a href="/assistant/session/rename?id={{ s.session_id }}" title="Rename" aria-label="Rename chat" style="text-decoration:none;font-size:0.78rem;padding:0.25rem;display:inline-flex;align-items:center;color:var(--ts-text-secondary);transition:color 0.2s;">
                         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                     </a>
-                    <a href="/assistant/session/delete?id={{ s.session_id }}" title="Delete" style="text-decoration:none;font-size:0.78rem;padding:0.25rem;display:inline-flex;align-items:center;color:rgba(239,68,68,0.7);transition:color 0.2s;">
+                    <a href="/assistant/session/delete?id={{ s.session_id }}" title="Delete" aria-label="Delete chat" style="text-decoration:none;font-size:0.78rem;padding:0.25rem;display:inline-flex;align-items:center;color:rgba(239,68,68,0.7);transition:color 0.2s;">
                         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                     </a>
                 </div>
@@ -738,6 +795,16 @@
             <span class="sb-action-label" id="theme-btn-text">Switch to Light</span>
         </button>
 
+        <!-- ── Reading comfort ── -->
+        <button class="sb-action-btn" onclick="ssCycleTextSize()">
+            <span class="sb-action-icon" aria-hidden="true">🔠</span>
+            <span class="sb-action-label" id="ss-text-size-label">Text size: Normal</span>
+        </button>
+        <button class="sb-action-btn" id="ss-dyslexia-btn" onclick="ssToggleDyslexia()" aria-pressed="false" aria-label="Easy-read font for dyslexia">
+            <span class="sb-action-icon" aria-hidden="true">🔤</span>
+            <span class="sb-action-label" id="ss-dyslexia-label">Easy-read font: Off</span>
+        </button>
+
         {% if session.get('user_role') == 'admin' %}
         <!-- ── Admin: Compact Health + Stats ── -->
         <div class="sb-admin-panel" style="font-size: 0.72rem; color: var(--ts-text-secondary);">
@@ -770,7 +837,7 @@
 
     <!-- 2. Main Page Content Block -->
     <div class="main-content" {% if not session.get('authenticated') or session.get('taking_assignment_id') %}style="width: 100%; max-width: 100%; padding: 2rem;"{% endif %}>
-        <div class="main-container" id="spa-content-area">
+        <div class="main-container" id="spa-content-area" tabindex="-1" role="main">
             {% block content %}{% endblock %}
         </div>
     </div>

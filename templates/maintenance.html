@@ -43,7 +43,7 @@
                 🗑️ <span>Clear All Exams</span>
             </div>
             <p style="font-size: 0.87rem; color: var(--ts-text-secondary); line-height: 1.55; margin: 0;">
-                Permanently deletes all exams, trainee assignments, exam templates, and webcam proctoring violation logs from the database.
+                Permanently deletes all exams, student assignments, exam templates, and webcam proctoring violation logs from the database.
             </p>
         </div>
         <form action="/admin/kill/exams" method="POST"
@@ -79,7 +79,7 @@
                 👥 <span>Clear All Student Users</span>
             </div>
             <p style="font-size: 0.87rem; color: var(--ts-text-secondary); line-height: 1.55; margin: 0;">
-                Permanently deletes all trainee accounts, their chat sessions, messages, and exam responses. Administrator accounts are preserved.
+                Permanently deletes all student accounts, their chat sessions, messages, and exam responses. Teacher (admin) accounts are preserved.
             </p>
         </div>
         <form action="/admin/kill/trainees" method="POST"
@@ -97,7 +97,7 @@
                 📚 <span>Reset All Study Plans & Sprints</span>
             </div>
             <p style="font-size: 0.87rem; color: var(--ts-text-secondary); line-height: 1.55; margin: 0;">
-                Permanently resets all study plans, trainee sprint progress, QA weakness logs, and voice interview evaluation reports for a fresh start.
+                Permanently resets all study plans, student sprint progress, QA weakness logs, and voice interview evaluation reports for a fresh start.
             </p>
         </div>
         <form action="/admin/kill/sprints" method="POST"
@@ -119,7 +119,7 @@
         ☢️ <span>GLOBAL SYSTEM RESET (High-Security)</span>
     </div>
     <p style="font-size: 0.93rem; color: var(--ts-text-secondary); line-height: 1.65; margin-bottom: 1.5rem;">
-        Wipes the <strong>entire application state</strong>: all exams, trainee users, announcements, assignments, proctor logs, chat messages, and the ingested PDF knowledge base.
+        Wipes the <strong>entire application state</strong>: all exams, student users, announcements, assignments, proctor logs, chat messages, and the ingested PDF knowledge base.
         The administrator account is preserved. This operation <strong>cannot be reversed</strong>.
     </p>
 

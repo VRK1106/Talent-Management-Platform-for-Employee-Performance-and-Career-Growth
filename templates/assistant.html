@@ -935,7 +935,7 @@
                       style="border-radius: 12px; border: 1px solid var(--ts-border, rgba(255,255,255,0.18)); font-size: 0.92rem; padding: 0.75rem 1rem;"
                       onkeydown="handleKeyPress(event)"></textarea>
             <!-- Mic button for voice input -->
-            <button id="micBtn" onclick="toggleVoiceRecording()" title="Hold to record voice message"
+            <button aria-label="Hold to record voice message" id="micBtn" onclick="toggleVoiceRecording()" title="Hold to record voice message"
                     style="width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(16,185,129,0.4); background: rgba(16,185,129,0.12); color: #34D399; font-size: 1.25rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;"
                     onmouseover="this.style.transform='scale(1.08)';" onmouseout="this.style.transform='scale(1)';">
                 🎙️
@@ -1271,7 +1271,6 @@
     }
 
     async function submitMessage() {
-        alert("submitMessage was called!");
         try {
             fetch('/log_error', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message: "submitMessage started", url: window.location.href})});
         } catch(e) {}
@@ -1638,7 +1637,7 @@
     <div class="ts-card exam-wizard-card" style="border: 1px solid rgba(99, 102, 241, 0.35); background: var(--ts-popover-bg, rgba(15, 23, 42, 0.9)); backdrop-filter: blur(20px); margin-top: 0; border-radius: 24px; padding: 1.75rem; text-align: left; max-width: 100%; box-shadow: 0 16px 48px rgba(0,0,0,0.35), 0 0 0 1px rgba(99,102,241,0.2);">
         <div style="font-size: 1.15rem; font-weight: 800; color: #818cf8; margin-bottom: 0.9rem; display: flex; align-items: center; justify-content: space-between;">
             <div style="display: flex; align-items: center; gap: 0.5rem;">📝 <span>Interactive Exam Wizard</span></div>
-            <button type="button" onclick="closeExamWizard()" style="background: rgba(255,255,255,0.08); border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 1.1rem; color: var(--ts-text-secondary, #94A3B8); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;" title="Close Wizard">✕</button>
+            <button aria-label="Close Wizard" type="button" onclick="closeExamWizard()" style="background: rgba(255,255,255,0.08); border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 1.1rem; color: var(--ts-text-secondary, #94A3B8); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;" title="Close Wizard">✕</button>
         </div>
         
         <!-- Step indicator -->
@@ -1879,7 +1878,7 @@
                 </div>
                 <div style="display: flex; flex-direction: column; justify-content: flex-end;">
                     <label style="font-size: 0.78rem; display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.4rem; cursor: pointer;">
-                        <input type="checkbox" id="wizNotify" checked onchange="toggleNotifyMins()"> Notify trainees before start
+                        <input type="checkbox" id="wizNotify" checked onchange="toggleNotifyMins()"> Notify students before start
                     </label>
                     <div id="notifyMinsContainer">
                         <span style="font-size: 0.72rem; color: var(--ts-text-secondary);">Minutes before</span>
@@ -2132,7 +2131,7 @@
             div.innerHTML = `
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <input type="text" value="${escapeHtml(sect.name)}" onchange="updateSectionField(${idx}, 'name', this.value)" style="font-size: 0.78rem; font-weight: 700; background: transparent; border: none; color: var(--ts-primary); border-bottom: 1px dashed var(--ts-border); width: 70%; outline: none;">
-                    <button type="button" onclick="removeWizardSection(${idx})" style="background: none; border: none; cursor: pointer; font-size: 0.78rem; color: #ef4444;">❌</button>
+                    <button aria-label="Remove section" type="button" onclick="removeWizardSection(${idx})" style="background: none; border: none; cursor: pointer; font-size: 0.78rem; color: #ef4444;">❌</button>
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-top: 0.2rem;">
                     <div>
@@ -2271,10 +2270,10 @@
                             Section: <b>${escapeHtml(q.section || 'General')}</b> &middot; Type: <b>${escapeHtml(q.type.toUpperCase())}</b> &middot; Marks: <b>${q.marks}</b>
                         </div>
                         <div style="display: flex; gap: 0.3rem;">
-                            <button type="button" onclick="moveQuestion(${idx}, -1)" class="btn-ts" style="padding: 0.1rem 0.3rem; font-size: 0.65rem;" title="Move Up">↑</button>
-                            <button type="button" onclick="moveQuestion(${idx}, 1)" class="btn-ts" style="padding: 0.1rem 0.3rem; font-size: 0.65rem;" title="Move Down">↓</button>
-                            <button type="button" onclick="regenerateQuestion(${idx})" class="btn-ts" style="padding: 0.1rem 0.3rem; font-size: 0.65rem;" title="Regenerate single question">🔄</button>
-                            <button type="button" onclick="removeWizardQuestion(${idx})" style="background: none; border: none; cursor: pointer; font-size: 0.8rem; color: #ef4444;" title="Remove Question">❌</button>
+                            <button aria-label="Move Up" type="button" onclick="moveQuestion(${idx}, -1)" class="btn-ts" style="padding: 0.1rem 0.3rem; font-size: 0.65rem;" title="Move Up">↑</button>
+                            <button aria-label="Move Down" type="button" onclick="moveQuestion(${idx}, 1)" class="btn-ts" style="padding: 0.1rem 0.3rem; font-size: 0.65rem;" title="Move Down">↓</button>
+                            <button aria-label="Regenerate single question" type="button" onclick="regenerateQuestion(${idx})" class="btn-ts" style="padding: 0.1rem 0.3rem; font-size: 0.65rem;" title="Regenerate single question">🔄</button>
+                            <button aria-label="Remove Question" type="button" onclick="removeWizardQuestion(${idx})" style="background: none; border: none; cursor: pointer; font-size: 0.8rem; color: #ef4444;" title="Remove Question">❌</button>
                         </div>
                     </div>
                 </div>
@@ -2889,7 +2888,7 @@
     <div class="ts-card ann-wizard-card" style="border: 1px solid var(--ts-primary); background: var(--ts-popover-bg); margin-top: 10px; border-radius: 12px; padding: 1.5rem; text-align: left; max-width: 100%; box-shadow: var(--ts-shadow); overflow-y: auto;">
         <div style="font-size: 1.1rem; font-weight: 700; color: var(--ts-primary); margin-bottom: 0.8rem; display: flex; align-items: center; justify-content: space-between;">
             <div style="display: flex; align-items: center; gap: 0.5rem;">📢 <span>Interactive Announcement Wizard</span></div>
-            <button type="button" onclick="closeAnnWizard()" style="background: none; border: none; font-size: 1.25rem; color: var(--ts-text-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0.2rem;" title="Close Wizard">✕</button>
+            <button aria-label="Close Wizard" type="button" onclick="closeAnnWizard()" style="background: none; border: none; font-size: 1.25rem; color: var(--ts-text-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0.2rem;" title="Close Wizard">✕</button>
         </div>
         
         <!-- Step indicator -->
@@ -3920,7 +3919,14 @@
                 ? 'Simpler explanation' + (language !== 'English' ? ' · ' + language : '')
                 : 'Translation · ' + language;
             out.appendChild(tag);
-            out.appendChild(document.createTextNode(data.status === 'success' ? data.text : (data.message || 'Could not rewrite this answer.')));
+            const body = document.createElement('div');
+            if (data.status === 'success' && window.marked && window.DOMPurify) {
+                body.style.whiteSpace = 'normal';
+                body.innerHTML = DOMPurify.sanitize(marked.parse(data.text));  // model output: sanitized before insert
+            } else {
+                body.textContent = data.status === 'success' ? data.text : (data.message || 'Could not rewrite this answer.');
+            }
+            out.appendChild(body);
         } catch (err) {
             out.textContent = 'Could not reach the assistant. Check your connection and try again.';
         } finally {

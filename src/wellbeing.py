@@ -99,7 +99,7 @@ def plan_day(day_tasks, level: int | None, current_day: int, due_reviews: int = 
         message = "Check in to shape today's plan to how you feel."
     elif heavy:
         message = (
-            f"Lighter day: {blocks} short focus blocks of {focus} min with {rest} min breaks. "
+            f"{blocks} short focus blocks of {focus} min with {rest} min breaks. "
             "Only the essentials stay on today's list. Small steps still count."
         )
     elif level == 3:

@@ -53,7 +53,7 @@
 <div class="ts-hero">
     <div class="ts-hero-title">👥 User Management</div>
     <div class="ts-hero-subtitle">
-        Provision trainee accounts. Credentials are stored securely (hashed) in SQLite.
+        Provision student accounts. Credentials are stored securely (hashed) in SQLite.
     </div>
 </div>
 
@@ -177,7 +177,7 @@
                     <div>
                         <div style="margin-bottom: 0.2rem; display: flex; align-items: center; gap: 0.5rem;">
                             <span style="font-size: 1.05rem; font-weight: 600; color: var(--ts-text);">👤 {{ u.full_name }}</span>
-                            <span class="ts-profile-badge" style="padding: 0.1rem 0.4rem; font-size: 0.7rem;">{{ u.role|upper }}</span>
+                            <span class="ts-profile-badge" style="padding: 0.1rem 0.4rem; font-size: 0.7rem;">{{ ROLE_LABELS.get(u.role, u.role)|upper }}</span>
                         </div>
                         <div style="font-size: 0.85rem; color: var(--ts-text-secondary); line-height: 1.5;">
                             ID: <b>{{ u.employee_id }}</b> &nbsp;·&nbsp; 
