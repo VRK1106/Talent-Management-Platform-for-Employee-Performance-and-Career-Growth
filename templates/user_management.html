@@ -281,9 +281,9 @@
         evt.currentTarget.classList.add("active");
         
         // Save state in URL hash if desired
-        if(tabId === 'create-user') {
+        if(tabId === 'create-user' && window.location.hash !== '#create') {
             window.location.hash = 'create';
-        } else {
+        } else if(tabId === 'manage-users' && window.location.hash !== '#manage') {
             window.location.hash = 'manage';
         }
     }

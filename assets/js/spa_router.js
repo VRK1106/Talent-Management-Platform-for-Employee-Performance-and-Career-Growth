@@ -43,8 +43,14 @@ document.addEventListener("DOMContentLoaded", () => {
         await navigateTo(link.href);
     });
 
+    let currentUrl = window.location.href;
+
     // Handle browser back/forward buttons
     window.addEventListener("popstate", async (e) => {
+        if (window.location.href === currentUrl) {
+            return; // Ignore initial popstate or popstate without URL change
+        }
+        currentUrl = window.location.href;
         await navigateTo(window.location.href, false);
     });
 
@@ -52,6 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
      * Fetches the URL and injects it into the content area.
      */
     async function navigateTo(url, pushHistory = true) {
+        currentUrl = url;
         try {
             // Add a visual loading state to the container
             contentArea.style.opacity = '0.5';
