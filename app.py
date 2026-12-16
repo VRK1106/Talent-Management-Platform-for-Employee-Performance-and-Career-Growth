@@ -18,6 +18,8 @@ os.environ["ANYIO_MAX_THREADS"] = "100"
 
 import sys
 import uuid
+import hashlib
+import secrets
 import json
 import sqlite3
 import re
@@ -186,8 +188,9 @@ class TabSessionInterface(SessionInterface):
         return None
 
     def _save(self, tab_id, session):
+        # `tab_id` here is the storage id (_sid), never the raw tab id from the URL.
         try:
-            clean_dict = {k: v for k, v in session.items() if k != '_tab_id'}
+            clean_dict = {k: v for k, v in session.items() if k not in ('_tab_id', '_sid')}
             with _session_lock:
                 if not clean_dict:
                     _in_memory_tab_sessions.pop(tab_id, None)
@@ -227,12 +230,30 @@ class TabSessionInterface(SessionInterface):
             tab_id = 'default_tab'
         return tab_id
 
+    # Each browser gets a secret, server-issued HttpOnly cookie. A session is stored under
+    # sha256(browser secret | tab id), so knowing a tab id (it travels in URLs) is not enough
+    # to load someone else's session, and visitors without the cookie never share one.
+    BROWSER_COOKIE = 'ss_bk'
+    _BK_RE = re.compile(r'^[A-Za-z0-9_-]{40,64}$')
+
+    @staticmethod
+    def _storage_id(browser_key, tab_id):
+        return hashlib.sha256(f"{browser_key}|{tab_id}".encode('utf-8')).hexdigest()[:40]
+
     def open_session(self, app, request):
         if request.path.startswith('/assets') or request.path.endswith(('.css', '.js', '.png', '.jpg', '.ico', '.svg')):
             return DictSession()
+        browser_key = request.cookies.get(self.BROWSER_COOKIE, '')
+        new_key = not self._BK_RE.match(browser_key)
+        if new_key:
+            browser_key = secrets.token_urlsafe(32)
         tab_id = self._resolve_tab_id(request)
-        sess = self._load(tab_id) or DictSession()
-        sess['_tab_id'] = tab_id
+        sid = self._storage_id(browser_key, tab_id)
+        sess = (None if new_key else self._load(sid)) or DictSession()
+        sess['_tab_id'] = tab_id   # raw tab id: only used to keep ?tab_id= on redirects
+        sess['_sid'] = sid         # private storage id: session row and per-tab document collections
+        sess.browser_key = browser_key
+        sess.new_browser_key = new_key
         return sess
 
     def should_set_cookie(self, app, session):
@@ -244,10 +265,13 @@ class TabSessionInterface(SessionInterface):
     def save_session(self, app, session, response):
         if request.path.startswith('/assets') or request.path.endswith(('.css', '.js', '.png', '.jpg', '.ico', '.svg')):
             return
-        tab_id = session.get('_tab_id')
-        if tab_id:
-            self._save(tab_id, session)
-            response.set_cookie('fallback_tab_id', tab_id, samesite='Lax')
+        sid = session.get('_sid')
+        if sid:
+            self._save(sid, session)
+            response.set_cookie('fallback_tab_id', session.get('_tab_id', ''), samesite='Lax')
+            if getattr(session, 'new_browser_key', False):
+                response.set_cookie(self.BROWSER_COOKIE, session.browser_key, max_age=30 * 24 * 3600,
+                                    httponly=True, samesite='Lax', secure=request.is_secure)
 
 app.session_interface = TabSessionInterface()
 
@@ -477,7 +501,7 @@ def login():
 
 @app.route('/logout')
 def logout():
-    tab_id = session.get('_tab_id') or request.args.get('tab_id') or request.cookies.get('fallback_tab_id')
+    tab_id = session.get('_sid')
     if tab_id:
         try:
             delete_ephemeral_collection(tab_id)
@@ -2575,7 +2599,7 @@ def assistant_rewrite():
 @app.route('/assistant/upload_ephemeral', methods=['POST'])
 @login_required
 def assistant_upload_ephemeral():
-    tab_id = session.get('_tab_id')
+    tab_id = session.get('_sid')
     if not tab_id:
         return jsonify({"status": "error", "message": "No active session tab identifier found."}), 400
         
@@ -2630,7 +2654,7 @@ def assistant_upload_ephemeral():
 @app.route('/assistant/delete_ephemeral_file', methods=['POST'])
 @login_required
 def assistant_delete_ephemeral_file():
-    tab_id = session.get('_tab_id')
+    tab_id = session.get('_sid')
     if not tab_id:
         return jsonify({"status": "error", "message": "No active session tab identifier found."}), 400
         
@@ -2941,7 +2965,7 @@ def mock_interview_submit():
     from src.vectorstore import get_ephemeral_collection, get_collection
     context = ""
     try:
-        tab_id = session.get('_tab_id')
+        tab_id = session.get('_sid')
         coll = get_ephemeral_collection(tab_id) if tab_id else get_collection()
         results = coll.query(query_texts=[current_question], n_results=2)
         if results and results.get("documents"):
@@ -3137,7 +3161,7 @@ def log_error():
 def assistant_suggestions():
     user_info = session.get('user_info', {}) or {}
     emp_id = user_info.get('employee_id', 'demo')
-    tab_id = request.args.get('tab_id', '')
+    tab_id = session.get('_sid', '')
     
     # Check if there are active ephemeral documents loaded in Chroma for this tab session
     has_ephemeral = False
@@ -3275,7 +3299,7 @@ def chat_stream():
     sources = []
     selected_mode = "General Assistant"
     
-    tab_id = session.get('_tab_id')
+    tab_id = session.get('_sid')
     has_ephemeral = False
     if tab_id:
         try:
