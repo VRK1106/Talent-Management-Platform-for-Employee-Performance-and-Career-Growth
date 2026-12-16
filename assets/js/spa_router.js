@@ -1,5 +1,5 @@
 /**
- * SPA Router for Talent Sphere Elevate
+ * SPA Router for StudySphere
  * Intercepts internal navigation to fetch only the main content block,
  * providing a seamless, zero-glitch single-page experience.
  */

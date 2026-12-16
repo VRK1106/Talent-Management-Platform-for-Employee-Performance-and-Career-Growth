@@ -218,7 +218,7 @@ def add_user(
     except sqlite3.IntegrityError as e:
         err_msg = str(e)
         if "employee_id" in err_msg or "PRIMARY KEY" in err_msg:
-            return False, f"Employee ID '{employee_id}' is already registered."
+            return False, f"User ID '{employee_id}' is already registered."
         if "email" in err_msg:
             return False, f"Email '{email}' is already registered."
         return False, f"Registration failed: {err_msg}"

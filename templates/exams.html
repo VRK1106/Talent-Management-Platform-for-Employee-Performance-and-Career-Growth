@@ -1,5 +1,5 @@
 {% extends base_template|default("base.html") %}
-{% block title %}Exams & Assessments - Talent Management Platform for Employee Performance and Career Growth{% endblock %}
+{% block title %}Exams & Assessments - StudySphere{% endblock %}
 
 {% block head %}
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -162,7 +162,7 @@
                             <select name="results_release"
                                     style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--ts-border); background-color: var(--ts-input-bg); color: var(--ts-text); outline: none;">
                                 <option value="auto">Publish Immediately (Auto)</option>
-                                <option value="manual">Manual Release by Instructor</option>
+                                <option value="manual">Manual Release by Teacher</option>
                             </select>
                         </div>
                     </div>
@@ -344,7 +344,7 @@
                                style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--ts-border); background-color: var(--ts-input-bg); color: var(--ts-text); outline: none;">
                     </div>
 
-                    <!-- 3. Trainee selector -->
+                    <!-- 3. Student selector -->
                     {% set trainees = get_all_trainees() %}
                     {% if not trainees %}
                         <div style="background-color: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); padding: 0.75rem; border-radius: 6px; font-size: 0.85rem; color: #ef4444;">
@@ -352,14 +352,14 @@
                         </div>
                     {% else %}
                         <div class="form-group">
-                            <label style="font-size: 0.85rem; font-weight: 600; color: var(--ts-text);">Assign to Trainees</label>
+                            <label style="font-size: 0.85rem; font-weight: 600; color: var(--ts-text);">Assign to Students</label>
                             <select name="trainee_ids" multiple size="5"
                                     style="padding: 0.5rem; border-radius: 6px; border: 1px solid var(--ts-border); background-color: var(--ts-input-bg); color: var(--ts-text); outline: none;">
                                 {% for u in trainees %}
                                     <option value="{{ u.employee_id }}">{{ u.full_name }} ({{ u.employee_id }})</option>
                                 {% endfor %}
                             </select>
-                            <span style="font-size: 0.72rem; color: var(--ts-text-secondary);">Hold Ctrl (or Cmd) to select specific trainees. Leave empty to select all trainees.</span>
+                            <span style="font-size: 0.72rem; color: var(--ts-text-secondary);">Hold Ctrl (or Cmd) to select specific students. Leave empty to select all trainees.</span>
                         </div>
 
                         <button type="submit" class="btn-ts btn-ts-primary" style="width: auto; padding: 0.75rem 2rem;">
@@ -470,7 +470,7 @@
                         <div>
                             <div style="font-size: 1.35rem; font-weight: 800; color: var(--ts-text-heading);">📝 AI Grade Assessment Details</div>
                             <div style="font-size: 0.88rem; color: var(--ts-text-secondary); margin-top: 0.25rem;">
-                                Exam: <span style="color: var(--ts-primary); font-weight: 600;">{{ review_detail.title }}</span> &nbsp;·&nbsp; Trainee: <b>{{ review_detail.full_name }}</b>
+                                Exam: <span style="color: var(--ts-primary); font-weight: 600;">{{ review_detail.title }}</span> &nbsp;·&nbsp; Student: <b>{{ review_detail.full_name }}</b>
                             </div>
                         </div>
                         <a href="/exams?active_tab=results" class="btn-ts btn-ts-secondary" style="width: auto; padding: 0.5rem 1.2rem; font-size: 0.85rem; text-decoration: none;">Close Review</a>
@@ -561,7 +561,7 @@
                             
                             <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.9rem;">
                                 <div style="padding: 0.6rem 0.8rem; background: rgba(0,0,0,0.15); border-radius: 6px; border-left: 3px solid var(--ts-primary);">
-                                    <span style="font-size: 0.72rem; text-transform: uppercase; color: var(--ts-text-muted); display: block; margin-bottom: 0.15rem;">Trainee Answer</span>
+                                    <span style="font-size: 0.72rem; text-transform: uppercase; color: var(--ts-text-muted); display: block; margin-bottom: 0.15rem;">Student Answer</span>
                                     <span style="font-weight: 500; color: var(--ts-text);">"{{ review_detail.answers_submitted[loop.index0|string] if review_detail.answers_submitted[loop.index0|string] else '—' }}"</span>
                                 </div>
                                 
@@ -596,7 +596,7 @@
                 <table class="ts-table">
                     <thead>
                         <tr>
-                            <th>Trainee Name</th>
+                            <th>Student Name</th>
                             <th>Exam Title</th>
                             <th>Score</th>
                             <th>Submitted Date</th>
@@ -647,13 +647,13 @@
     <!-- Tab 4: All Assignments -->
     <div id="all-assignments-panel" class="tab-content" style="{% if active_tab == 'all-assignments' %}display: block;{% endif %}">
         <div style="font-size: 1.25rem; font-weight: 800; color: var(--ts-text-heading); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
-            📋 <span>All Trainee Exam Assignments</span>
+            📋 <span>All Student Exam Assignments</span>
         </div>
 
         {% set all_assigns = get_all_assignments() %}
         {% if not all_assigns %}
             <div class="ts-info-banner" style="padding: 1rem; border-radius: 8px; margin-top: 1rem;">
-                <div class="ts-info-body">No exam assignments exist yet. Use the 'Assign' tab to assign an exam to trainees.</div>
+                <div class="ts-info-body">No exam assignments exist yet. Use the 'Assign' tab to assign an exam to students.</div>
             </div>
         {% else %}
             <div class="ts-card" style="padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem; overflow-x: auto;">
@@ -661,7 +661,7 @@
                     <thead>
                         <tr style="border-bottom: 2px solid var(--ts-border); text-align: left; color: var(--ts-text-muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em;">
                             <th style="padding: 0.7rem 0.6rem;">Exam</th>
-                            <th style="padding: 0.7rem 0.6rem;">Trainee</th>
+                            <th style="padding: 0.7rem 0.6rem;">Student</th>
                             <th style="padding: 0.7rem 0.6rem;">Assigned</th>
                             <th style="padding: 0.7rem 0.6rem;">Due</th>
                             <th style="padding: 0.7rem 0.6rem;">Status</th>
@@ -1051,7 +1051,7 @@
     // Tracks whether the exam has *actually* started (consent + camera done, fullscreen entered)
     // Initialized from server session flag so page reloads mid-exam stay locked
     let localExamStarted = {% if session.get('exam_started') %}true{% else %}false{% endif %};
-    // Employee ID is embedded at render-time (page is already @login_required)
+    // User ID is embedded at render-time (page is already @login_required)
     const PROCTOR_EMP_ID = "{{ session.get('user_info', {}).get('employee_id', '') }}";
     let infractionCount = 0;
     let modalActive = false;

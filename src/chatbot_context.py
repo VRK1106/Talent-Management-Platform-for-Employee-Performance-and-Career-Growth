@@ -25,7 +25,7 @@ def detect_query_intent(query: str, role: str) -> Tuple[str, Optional[str]]:
     if any(k in q for k in ["study plan", "sprint", "roadmap"]):
         return "STUDY_PLANS_QUERY", None
         
-    # 4. Users / Trainees Query (Admin only)
+    # 4. Users / Students Query (Admin only)
     if any(k in q for k in ["user ", "users", "trainee", "student"]):
         if role != "admin" and not any(k in q for k in ["my", "i am", "me"]):
             return "USERS_QUERY", "You have no privilege to access global user data."
@@ -142,7 +142,7 @@ def get_feature_context(intent: str, role: str, emp_id: str) -> str:
                     lines.append(f"{u.get('employee_id')} | {u.get('full_name')} | {u.get('role')} | {u.get('domain')} | {u.get('last_active')}")
             else:
                 lines.append("Your Profile:")
-                lines.append(f"Employee ID: {emp_id}")
+                lines.append(f"User ID: {emp_id}")
 
         # 6. DOCUMENTS
         elif intent == "DOCUMENTS_QUERY":

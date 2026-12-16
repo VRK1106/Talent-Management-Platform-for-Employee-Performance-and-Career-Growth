@@ -1,5 +1,5 @@
 {% extends base_template|default("base.html") %}
-{% block title %}Activity Logs - Talent Management Platform for Employee Performance and Career Growth{% endblock %}
+{% block title %}Activity Logs - StudySphere{% endblock %}
 
 {% block content %}
 <div class="ts-hero">
@@ -24,7 +24,7 @@
 <!-- Search and Clear actions -->
 <div class="ts-card" style="padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
     <form action="/admin/logs" method="GET" style="display: flex; gap: 0.5rem; flex-grow: 1; max-width: 500px;">
-        <input type="text" name="search" placeholder="Search by Employee ID or Path..." value="{{ search_query or '' }}" 
+        <input type="text" name="search" placeholder="Search by User ID or Path..." value="{{ search_query or '' }}" 
                style="flex-grow: 1; padding: 0.6rem 0.8rem; border-radius: 8px; border: 1px solid var(--ts-border); background-color: var(--ts-input-bg); color: var(--ts-text); outline: none; font-size: 0.9rem;">
         <button type="submit" class="btn-ts btn-ts-primary" style="width: auto; padding: 0.6rem 1.2rem; font-size: 0.9rem;">Search</button>
         {% if search_query %}
@@ -49,7 +49,7 @@
         <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; line-height: 1.5;">
             <thead>
                 <tr style="border-bottom: 2px solid var(--ts-border); color: var(--ts-text-heading); font-weight: 700;">
-                    <th style="padding: 0.75rem 0.5rem;">User (Employee ID)</th>
+                    <th style="padding: 0.75rem 0.5rem;">User (ID)</th>
                     <th style="padding: 0.75rem 0.5rem;">Method</th>
                     <th style="padding: 0.75rem 0.5rem;">Path</th>
                     <th style="padding: 0.75rem 0.5rem;">Timestamp</th>

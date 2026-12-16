@@ -1,4 +1,4 @@
-"""Talent Sphere Elevate — Flask MVC Route Controller Entry Point."""
+"""StudySphere — Flask MVC Route Controller Entry Point."""
 
 from __future__ import annotations
 
@@ -469,7 +469,7 @@ def login():
                 session['active_chat_session_id'] = session_id
             return redirect(url_for('dashboard'))
         else:
-            flash("Invalid Employee ID or Password")
+            flash("Invalid User ID or Password")
     return render_template('login.html')
 
 @app.route('/logout')
@@ -576,7 +576,7 @@ def get_log_analytics(emp_id=None):
             c.execute("SELECT COUNT(*) FROM activity_logs")
         analytics["total_activities"] = c.fetchone()[0]
 
-        # 5. Study Time / Session Estimate (Trainee only)
+        # 5. Study Time / Session Estimate (Student only)
         if emp_id:
             c.execute("SELECT timestamp FROM activity_logs WHERE employee_id = ? ORDER BY timestamp ASC", (emp_id,))
             timestamps = []
@@ -616,7 +616,7 @@ def get_log_analytics(emp_id=None):
         # Inject mock data fallback if real logs are sparse
         if analytics["total_activities"] < 10:
             if emp_id:
-                # Mock data for Trainee
+                # Mock data for Student
                 analytics["hours_labels"] = [f"{i}:00" for i in range(24)]
                 analytics["hours_counts"] = [
                     0, 0, 0, 0, 0, 0, 0, 1, 3, 5, 8, 10, 
@@ -1368,7 +1368,7 @@ def user_management_create():
     
     errors = []
     if not employee_id:
-        errors.append("Please enter an Employee ID.")
+        errors.append("Please enter an User ID.")
     if not full_name:
         errors.append("Please enter a Full Name.")
     if not email:
@@ -1461,7 +1461,7 @@ def user_management_edit():
     password = request.form.get('password', '').strip()
     
     if not employee_id or not full_name or not email:
-        flash("Employee ID, Full Name, and Email are required.", "manage_user_info")
+        flash("User ID, Full Name, and Email are required.", "manage_user_info")
         return redirect(url_for('user_management', tab='manage'))
         
     success, msg = update_user(employee_id, full_name, email, domain, role, password)
@@ -1854,7 +1854,7 @@ def exams_assign():
     if success_count > 0:
         flash(f"Assigned exam to {success_count} trainees!")
     else:
-        flash("Trainees are already assigned to this exam.")
+        flash("Students are already assigned to this exam.")
         
     return redirect(url_for('exams', active_tab='assign', selected_exam_id=exam_id))
 
@@ -2042,12 +2042,12 @@ def voice_agent_chat():
             
             trainees = [u for u in get_all_users() if u["role"] == "trainee"]
             trainee_items = [f"{t['full_name']} ({t['employee_id']})" for t in trainees]
-            trainee_items.insert(0, "All Trainees")
+            trainee_items.insert(0, "All Students")
             
             response_text = f"Difficulty set to {diff}. Finally, please select the trainee(s) to assign this exam to and click Confirm Selection."
             action_executed = {
                 "action": "prompt_select_trainees",
-                "item_type": "Trainee",
+                "item_type": "Student",
                 "select_mode": "multi",
                 "items": trainee_items
             }
@@ -2124,7 +2124,7 @@ Format required:
                 questions=generated_questions
             )
 
-            # Assign to Selected Trainees
+            # Assign to Selected Students
             trainees = [u for u in get_all_users() if u["role"] == "trainee"]
             assigned_count = 0
             
@@ -2216,7 +2216,7 @@ Format required:
             response_text = "Exam selected! Now please select the trainee(s) to assign this exam to."
             action_executed = {
                 "action": "prompt_select_trainees",
-                "item_type": "Trainee",
+                "item_type": "Student",
                 "select_mode": "multi",
                 "items": [f"{t['full_name']} ({t['employee_id']})" for t in trainees]
             }
@@ -2250,7 +2250,7 @@ Format required:
         elif "proctor" in q_lower or "log" in q_lower or "violation" in q_lower:
             response_text = "System Proctoring Analytics: All recent gateway exams were monitored with active head movement and tab switch tracking. No critical flags detected."
 
-        elif "list trainees" in q_lower or "trainees" in q_lower or "users" in q_lower:
+        elif "trainees" in q_lower or "students" in q_lower or "users" in q_lower:
             trainees = [u for u in get_all_users() if u["role"] == "trainee"]
             t_names = ", ".join([t["full_name"] for t in trainees])
             response_text = f"There are currently {len(trainees)} active trainees in the system: {t_names}."
@@ -2427,11 +2427,11 @@ def exams_submit():
                     f"Grade the trainee's answer against the expected rubric/keywords.\n"
                     f"Question: {q['question']}\n"
                     f"Expected Rubric: {q['correct_answer']}\n"
-                    f"Trainee Answer: {t_ans}\n"
+                    f"Student Answer: {t_ans}\n"
                     f"Max Marks: {q['marks']}\n\n"
                     f"You MUST assign a score between 0 and {q['marks']} based on accuracy and completeness. "
                     f"You MUST return ONLY a valid JSON object matching this structure: "
-                    f"{{\"score\": 8.5, \"feedback\": \"Trainee correctly identified visibility protocols but missed...\"}}"
+                    f"{{\"score\": 8.5, \"feedback\": \"Student correctly identified visibility protocols but missed...\"}}"
                 )
                 try:
                     resp = generate_chat_answer(
@@ -2474,7 +2474,7 @@ def exams_submit():
                 breakdown = ai_breakdowns[idx]
                 max_marks = float(q["marks"])
                 earned = float(breakdown["score"])
-                if earned < max_marks * 0.8:  # Trainee struggled (got < 80% marks)
+                if earned < max_marks * 0.8:  # Student struggled (got < 80% marks)
                     topic = q.get("topic", "").strip()
                     if not topic:
                         words = [w.strip("?,.:;\"'") for w in q["question"].split() if len(w) > 4]
@@ -2932,10 +2932,10 @@ def mock_interview_submit():
         f"You are a Senior Technical Stakeholder. Grade the trainee's answer.\n"
         f"Question: {current_question}\n"
         f"RAG Context: {context}\n"
-        f"Trainee Spoken Response: {answer_text}\n\n"
+        f"Student Spoken Response: {answer_text}\n\n"
         f"Assess the answer for technical accuracy, completeness, and context correctness. "
         f"Return ONLY a JSON object matching this structure: "
-        f"{{\"score\": 85, \"feedback\": \"Trainee correctly noted cache coherence but missed...\"}}"
+        f"{{\"score\": 85, \"feedback\": \"Student correctly noted cache coherence but missed...\"}}"
     )
     
     tech_score = 50.0
@@ -3322,7 +3322,7 @@ def chat_stream():
 
         if feature_context_data:
             system_prompt = (
-                "You are an AI Assistant for 'Talent Sphere Elevate', a corporate training platform. "
+                "You are an AI Assistant for 'StudySphere', an AI study platform for students and teachers. "
                 "Answer the user's question accurately using ONLY the provided real-time platform data below.\n"
                 "If the data answers the question, summarize it clearly (using markdown tables if appropriate).\n"
                 "If the data implies there is nothing to show, inform the user nicely.\n\n"
@@ -3331,7 +3331,7 @@ def chat_stream():
             chunk_stream = generate_chat_answer_stream(query, model, system_prompt)
         elif aggregate_context:
             system_prompt = (
-                "You are an AI Coach and Analytics Advisor for 'Talent Sphere Elevate', a corporate training platform. "
+                "You are an AI Coach and Analytics Advisor for 'StudySphere', an AI study platform for students and teachers. "
                 "You have been given a complete, real-time performance report for ALL trainees on the platform.\n"
                 "Your task is to:\n"
                 "1. Present the data clearly using markdown tables wherever there are lists of trainees or scores.\n"
@@ -3344,7 +3344,7 @@ def chat_stream():
             chunk_stream = generate_chat_answer_stream(query, model, system_prompt)
         elif perf_target and perf_context:
             system_prompt = (
-                "You are an AI Coach for 'Talent Sphere Elevate' who has access to real student performance data from the database. "
+                "You are an AI Coach for 'StudySphere' who has access to real student performance data from the database. "
                 "The data below is REAL and accurate — base your ENTIRE response on it.\n"
                 "Guidelines:\n"
                 "1. Present exam scores as a clean markdown table (Exam | Score | Percentage | Status).\n"
@@ -3362,7 +3362,7 @@ def chat_stream():
             chunk_stream = generate_rag_answer_stream(query, sources, model)
         else:
             system_prompt = (
-                "You are a helpful, encouraging learning coach for 'Talent Sphere Elevate', an advanced corporate training platform. "
+                "You are a helpful, encouraging learning coach for 'StudySphere', an AI study platform for students and teachers. "
                 "Provide clear, professional explanation or training advice depending on the trainee's question. "
                 "Do NOT include any programming code blocks or code examples (like Python or JavaScript) in your response unless explicitly asked.\n\n"
                 "HOWEVER, you are encouraged to present data visually whenever applicable:\n"
@@ -3681,12 +3681,12 @@ def assistant_wizard_announcement_generate():
         return jsonify({"error": "Title is required"}), 400
         
     prompt = (
-        f"Generate a professional corporate training announcement body based on the following metadata:\n"
+        f"Generate a clear, friendly class announcement body for students based on the following metadata:\n"
         f"- Title: {title}\n"
         f"- Category: {category}\n"
         f"- Priority: {priority}\n\n"
         f"The announcement should be clear, professional, engaging, and encourage participation if it's a course/event. "
-        f"Ensure it does not have title headers or greetings like 'Dear Trainees' in the content, as this will be rendered under the announcement card header."
+        f"Ensure it does not have title headers or greetings like 'Dear Students' in the content, as this will be rendered under the announcement card header."
     )
     
     try:
@@ -3694,7 +3694,7 @@ def assistant_wizard_announcement_generate():
         response = generate_chat_answer(
             prompt=prompt,
             model_name=model,
-            system_instruction="You are a corporate communication expert. You write professional, succinct, and engaging announcements."
+            system_instruction="You are a school communication expert. You write professional, succinct, and engaging announcements."
         )
         return jsonify({"content": response.strip()})
     except Exception as e:
@@ -4302,7 +4302,7 @@ def study_plans_assign():
     except Exception as e:
         print(f"Error assigning trainees: {e}")
 
-    # Send Email Notifications to Assigned Trainees
+    # Send Email Notifications to Assigned Students
     try:
         plan = get_study_plan(plan_id=plan_id)
         if plan and assigned_emails:
@@ -5269,7 +5269,7 @@ try:
 except ImportError:
     from fastapi import FastAPI
     from fastapi.middleware.wsgi import WSGIMiddleware
-    asgi_app = FastAPI(title="Talent Sphere Elevate ASGI Server", docs_url=None, redoc_url=None)
+    asgi_app = FastAPI(title="StudySphere ASGI Server", docs_url=None, redoc_url=None)
     asgi_app.mount("/", WSGIMiddleware(app))
 from src.embeddings import get_model, embed_query
 get_model()

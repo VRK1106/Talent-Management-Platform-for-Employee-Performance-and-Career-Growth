@@ -324,7 +324,7 @@ def get_aggregate_performance_context(requester_role: str) -> str:
 
         lines = [
             "=== PLATFORM-WIDE AGGREGATE PERFORMANCE REPORT ===",
-            f"Total Registered Trainees: {len(trainees)}",
+            f"Total Registered Students: {len(trainees)}",
             "",
         ]
 
@@ -372,7 +372,7 @@ def get_aggregate_performance_context(requester_role: str) -> str:
         trainee_rows.sort(key=lambda r: (r["avg_pct"] is None, r["avg_pct"] if r["avg_pct"] is not None else -1))
 
         lines.append("=== INDIVIDUAL TRAINEE PERFORMANCE SUMMARY ===")
-        lines.append(f"{'Trainee':<25} {'Domain':<15} {'Assigned':>8} {'Completed':>9} {'Avg Score':>9}")
+        lines.append(f"{'Student':<25} {'Domain':<15} {'Assigned':>8} {'Completed':>9} {'Avg Score':>9}")
         lines.append("-" * 72)
         for r in trainee_rows:
             avg_str = f"{r['avg_pct']:.1f}%" if r["avg_pct"] is not None else "N/A"

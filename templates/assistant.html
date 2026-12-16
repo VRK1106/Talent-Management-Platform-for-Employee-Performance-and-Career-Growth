@@ -1,5 +1,5 @@
 {% extends base_template|default("base.html") %}
-{% block title %}AI Assistant - Talent Management Platform for Employee Performance and Career Growth{% endblock %}
+{% block title %}AI Assistant - StudySphere{% endblock %}
 
 {% block head %}
 <style>
@@ -440,7 +440,7 @@
 
         try {
             await fetch('/assistant/voice_agent/reset', { method: 'POST' });
-            const greeting = "Hello! I am your voice-controlled educational assistant. Ask me to list reference documents, list trainees, list exams, write an announcement, or query student performance data.";
+            const greeting = "Hello! I am your voice-controlled educational assistant. Ask me to list reference documents, list students, list exams, write an announcement, or query student performance data.";
             document.getElementById('voiceUserTranscript').innerText = "---";
             document.getElementById('voiceAssistantSpeech').innerText = greeting;
             await speakText(greeting);
@@ -1853,7 +1853,7 @@
             <div style="margin-bottom: 0.6rem;">
                 <label style="font-size: 0.75rem; font-weight: 600; color: var(--ts-text-secondary); display: block; margin-bottom: 0.2rem;">Assign To</label>
                 <select id="wizAssignee" style="width: 100%; padding: 0.4rem; border-radius: 4px; border: 1px solid var(--ts-border); background: var(--ts-input-bg); color: var(--ts-text);">
-                    <option value="all">All Trainees</option>
+                    <option value="all">All Students</option>
                 </select>
             </div>
             <div style="margin-bottom: 0.6rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
@@ -2004,7 +2004,7 @@
             const resTrainees = await fetch('/assistant/wizard/trainees');
             const dataTrainees = await resTrainees.json();
             const selectEl = document.getElementById('wizAssignee');
-            selectEl.innerHTML = '<option value="all">All Trainees</option>';
+            selectEl.innerHTML = '<option value="all">All Students</option>';
             if (dataTrainees.trainees && dataTrainees.trainees.length > 0) {
                 dataTrainees.trainees.forEach(t => {
                     const opt = document.createElement('option');
@@ -2946,7 +2946,7 @@
             <div style="margin-bottom: 0.8rem;">
                 <label style="font-size: 0.8rem; font-weight: 600; color: var(--ts-text-secondary); display: block; margin-bottom: 0.3rem;">Target Audience</label>
                 <select id="annWizAudience" style="width: 100%; padding: 0.5rem; border-radius: 6px; border: 1px solid var(--ts-border); background: var(--ts-input-bg); color: var(--ts-text); outline: none;">
-                    <option value="All">All Registered Trainees</option>
+                    <option value="All">All Registered Students</option>
                     <option value="Engineering">Engineering Department</option>
                     <option value="Operations">Operations Department</option>
                 </select>
@@ -3590,7 +3590,7 @@
 
         try {
             await fetch('/assistant/voice_agent/reset', { method: 'POST' });
-            const greeting = "Hello! I am your voice-controlled educational assistant. Ask me to list reference documents, list trainees, list exams, write an announcement, or query student performance data.";
+            const greeting = "Hello! I am your voice-controlled educational assistant. Ask me to list reference documents, list students, list exams, write an announcement, or query student performance data.";
             document.getElementById('voiceUserTranscript').innerText = "---";
             document.getElementById('voiceAssistantSpeech').innerText = greeting;
             await speakText(greeting);

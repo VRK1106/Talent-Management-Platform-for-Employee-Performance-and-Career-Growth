@@ -9,12 +9,12 @@ from src.llm import generate_chat_answer, clean_json_response
 from src.vectorstore import get_collection
 from src.sprints import save_study_plan
 
-VOICE_AGENT_SYSTEM_PROMPT = """You are Sphere Voice AI, a totally voice-based intelligent assistant for Talent Management Platform for Employee Performance and Career Growth.
+VOICE_AGENT_SYSTEM_PROMPT = """You are Sphere Voice AI, a totally voice-based intelligent assistant for StudySphere.
 You talk to the user naturally via voice.
 
 Capabilities:
 1. Access web app data (documents in vectorstore, trainee list, student performance scores, current exams, recent announcements).
-2. Create a professional Corporate Training Announcement.
+2. Create a clear Class Announcement.
 3. Create a new Exam based on one or multiple combined PDF study reference files in the database.
 4. Create a new 6-day Sprint Study Plan with daily tasks, reference files, and Day 5 Gateway Exam.
 
@@ -72,7 +72,7 @@ def execute_agent_action(command_dict: dict) -> str:
             conn.close()
             if not trainees:
                 return "No trainee users exist in the system database."
-            return f"Trainees: {'; '.join(trainees)}"
+            return f"Students: {'; '.join(trainees)}"
 
         elif action == "list_exams":
             exams = get_all_exams()
@@ -99,7 +99,7 @@ def execute_agent_action(command_dict: dict) -> str:
             if not ident:
                 return "Error: Please specify a trainee identifier."
             context = get_student_performance_context(ident, "admin", "admin")
-            return f"Trainee Performance details for '{ident}':\n{context}"
+            return f"Student Performance details for '{ident}':\n{context}"
 
         elif action == "get_all_performance":
             context = get_aggregate_performance_context("admin")

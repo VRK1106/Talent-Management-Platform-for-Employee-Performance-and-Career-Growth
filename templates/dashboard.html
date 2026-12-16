@@ -1,5 +1,5 @@
 {% extends base_template|default("base.html") %}
-{% block title %}Dashboard - Talent Management Platform for Employee Performance and Career Growth{% endblock %}
+{% block title %}Dashboard - StudySphere{% endblock %}
 
 {% block head %}
 <!-- Chart.js CDN for premium charts -->
@@ -83,7 +83,7 @@
          ADMIN VIEW
          ======================================================================= -->
     <div class="ts-hero">
-        <div class="ts-hero-title">Admin Control Center</div>
+        <div class="ts-hero-title">Teacher Control Center</div>
         <div class="ts-hero-subtitle">
             Platform health, user engagement, vector indexing, and trainees performance metrics in real-time.
         </div>
@@ -111,7 +111,7 @@
     <div class="ts-metrics-grid">
         <div class="ts-metric ts-metric-card" onclick="switchTabDirectly('directory')" style="padding: 1.2rem; border-radius: 12px; text-align: center; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">
             <div class="ts-metric-value" style="font-size: 1.8rem; font-weight: 700;">{{ admin_stats.trainees_count }}</div>
-            <div class="ts-metric-label" style="font-size: 0.8rem; text-transform: uppercase; font-weight: 600; margin-top: 0.3rem; color: var(--ts-primary);">Trainees</div>
+            <div class="ts-metric-label" style="font-size: 0.8rem; text-transform: uppercase; font-weight: 600; margin-top: 0.3rem; color: var(--ts-primary);">Students</div>
         </div>
         <div class="ts-metric ts-metric-card" onclick="switchTabDirectly('directory')" style="padding: 1.2rem; border-radius: 12px; text-align: center; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">
             <div class="ts-metric-value" style="font-size: 1.8rem; font-weight: 700;">{{ admin_stats.active_now }}</div>
@@ -151,7 +151,7 @@
     <!-- Tabs Navigation -->
     <div class="tabs-container">
         <button class="tab-link active" onclick="openTab(event, 'performance')">📊 Performance & Usage</button>
-        <button class="tab-link" onclick="openTab(event, 'directory')">👥 Trainee Directory</button>
+        <button class="tab-link" onclick="openTab(event, 'directory')">👥 Student Directory</button>
         <button class="tab-link" onclick="openTab(event, 'sizing')">📂 Content Sizing</button>
         <button class="tab-link" onclick="openTab(event, 'coach')">💬 AI Coach Analysis</button>
     </div>
@@ -183,7 +183,7 @@
                 </div>
             </div>
             <div>
-                <div style='font-size: 1.15rem; font-weight: 600; color: var(--ts-primary); margin-bottom: 1rem;'>🕒 Trainee Activity by Hour (Peak Times)</div>
+                <div style='font-size: 1.15rem; font-weight: 600; color: var(--ts-primary); margin-bottom: 1rem;'>🕒 Student Activity by Hour (Peak Times)</div>
                 <div class="ts-card" style="padding: 1rem; border-radius: 12px;">
                     <canvas id="logHoursChart" style="height: 250px;"></canvas>
                 </div>
@@ -191,12 +191,12 @@
         </div>
     </div>
 
-    <!-- Tab 2: Trainee Directory -->
+    <!-- Tab 2: Student Directory -->
     <div id="directory" class="tab-content">
-        <div style='font-size: 1.15rem; font-weight: 600; color: var(--ts-primary); margin-bottom: 0.8rem;'>👥 Registered Trainee Activity Log</div>
+        <div style='font-size: 1.15rem; font-weight: 600; color: var(--ts-primary); margin-bottom: 0.8rem;'>👥 Registered Student Activity Log</div>
         <div class="ts-card" style="padding: 1rem; border-radius: 12px; overflow-x: auto;">
             {% if not trainee_rows %}
-                <div style="padding: 1rem; color: var(--ts-text-muted);">No trainees registered yet.</div>
+                <div style="padding: 1rem; color: var(--ts-text-muted);">No students registered yet.</div>
             {% else %}
                 <table class="ts-table">
                     <thead>
@@ -230,7 +230,7 @@
         </div>
         
         <div style="margin-top: 2rem;">
-            <div style='font-size: 1.15rem; font-weight: 600; color: var(--ts-accent); margin-bottom: 1rem;'>📊 Trainees Distribution by Domain</div>
+            <div style='font-size: 1.15rem; font-weight: 600; color: var(--ts-accent); margin-bottom: 1rem;'>📊 Students Distribution by Domain</div>
             <div class="ts-card" style="padding: 1.5rem; border-radius: 12px; display: flex; justify-content: center;">
                 <div style="width: 320px; height: 320px;">
                     <canvas id="domainChart"></canvas>
@@ -369,7 +369,7 @@
         <button class="tab-link" onclick="openTab(event, 'trainee-recs')">📚 AI Coach Recommendations</button>
     </div>
 
-    <!-- Tab 1: Trainee Progress -->
+    <!-- Tab 1: Student Progress -->
     <div id="trainee-progress" class="tab-content" style="display: block;">
         <!-- Score Trajectory -->
         <div style="margin-bottom: 2rem;">
@@ -414,7 +414,7 @@
         </div>
     </div>
 
-    <!-- Tab 3: Trainee Activity Insights -->
+    <!-- Tab 3: Student Activity Insights -->
     <div id="trainee-activity" class="tab-content">
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1rem;">
             <div>
@@ -447,7 +447,7 @@
         </div>
     </div>
 
-    <!-- Tab 2: Trainee Recommendations -->
+    <!-- Tab 2: Student Recommendations -->
     <div id="trainee-recs" class="tab-content">
         <div style='font-size: 1.15rem; font-weight: 600; color: var(--ts-primary); margin-bottom: 0.8rem;'>📚 Recommended Study Material</div>
         {% if not recommendations %}
@@ -945,7 +945,7 @@
             }
         {% endif %}
 
-        // --- Trainee Charts ---
+        // --- Student Charts ---
         {% if session.get('user_role') != 'admin' and trainee_stats.completed_count > 0 %}
             const trajectoryCtx = document.getElementById('trajectoryChart');
             if (trajectoryCtx) {
@@ -983,7 +983,7 @@
         {% endif %}
 
         {% if session.get('user_role') != 'admin' %}
-            // Trainee Weekly Activity Chart (Line)
+            // Student Weekly Activity Chart (Line)
             const traineeActCtx = document.getElementById('traineeActivityChart');
             if (traineeActCtx) {
                 new Chart(traineeActCtx, {
@@ -1013,7 +1013,7 @@
                 });
             }
 
-            // Trainee Category Chart (Doughnut)
+            // Student Category Chart (Doughnut)
             const traineeCatCtx = document.getElementById('traineeCategoryChart');
             if (traineeCatCtx) {
                 new Chart(traineeCatCtx, {

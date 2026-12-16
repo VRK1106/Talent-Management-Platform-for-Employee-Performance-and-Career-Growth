@@ -1,5 +1,5 @@
 {% extends base_template|default("base.html") %}
-{% block title %}System Maintenance - Talent Management Platform for Employee Performance and Career Growth{% endblock %}
+{% block title %}System Maintenance - StudySphere{% endblock %}
 
 {% block content %}
 <div class="ts-hero">
@@ -72,20 +72,20 @@
         </form>
     </div>
 
-    <!-- 3. Clear Trainee Users -->
+    <!-- 3. Clear Student Users -->
     <div class="ts-card" style="padding: 1.5rem; border-radius: 16px; border: 1px solid rgba(239, 68, 68, 0.25) !important; background: rgba(239, 68, 68, 0.03) !important; display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem;">
         <div>
             <div style="font-size: 1.05rem; font-weight: 700; color: var(--ts-text-heading); display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem;">
-                👥 <span>Clear All Trainee Users</span>
+                👥 <span>Clear All Student Users</span>
             </div>
             <p style="font-size: 0.87rem; color: var(--ts-text-secondary); line-height: 1.55; margin: 0;">
                 Permanently deletes all trainee accounts, their chat sessions, messages, and exam responses. Administrator accounts are preserved.
             </p>
         </div>
         <form action="/admin/kill/trainees" method="POST"
-              onsubmit="return confirm('🚨 DANGER: Permanently delete ALL trainee users and their data? This will log them out immediately and cannot be undone.')">
+              onsubmit="return confirm('🚨 DANGER: Permanently delete ALL student users and their data? This will log them out immediately and cannot be undone.')">
             <button type="submit" class="btn-ts" style="background: rgba(239, 68, 68, 0.1); border: 1.5px solid rgba(239, 68, 68, 0.35); color: #ef4444; width: 100%; font-weight: 700; cursor: pointer; padding: 0.6rem 1.2rem; border-radius: 8px; transition: background 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.2)'" onmouseout="this.style.background='rgba(239,68,68,0.1)'">
-                Delete All Trainees
+                Delete All Students
             </button>
         </form>
     </div>
@@ -101,7 +101,7 @@
             </p>
         </div>
         <form action="/admin/kill/sprints" method="POST"
-              onsubmit="return confirm('🚨 DANGER: Permanently wipe ALL study plans and trainee sprint progression? This cannot be undone.')">
+              onsubmit="return confirm('🚨 DANGER: Permanently wipe ALL study plans and student sprint progression? This cannot be undone.')">
             <button type="submit" class="btn-ts" style="background: rgba(239, 68, 68, 0.1); border: 1.5px solid rgba(239, 68, 68, 0.35); color: #ef4444; width: 100%; font-weight: 700; cursor: pointer; padding: 0.6rem 1.2rem; border-radius: 8px; transition: background 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.2)'" onmouseout="this.style.background='rgba(239,68,68,0.1)'">
                 Reset All Study Plans &amp; Sprints
             </button>

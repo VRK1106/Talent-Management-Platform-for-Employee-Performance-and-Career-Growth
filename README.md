@@ -1,25 +1,35 @@
-# Talent Management Platform for Employee Performance and Career Growth 🚀
+# StudySphere: AI Study Coach for Students & Teachers 🚀
 
-> **An enterprise-grade, privacy-aware AI platform for employee training, performance analytics, RAG document search, automated exam/sprint creation, and interactive voice assistance.**
+> **An offline-capable AI tutor that notices what you got wrong and schedules exactly when to relearn it, by voice.**
 
 ---
 
 ## 📌 Project Overview
 
-The **Talent Management Platform for Employee Performance and Career Growth** is a modern Flask MVC web application designed to streamline enterprise workforce development. It unifies multi-role user authentication, real-time trainee performance tracking, RAG-powered document search (ChromaDB + Sentence Transformers), automated AI exam & 6-day Sprint study plan generation, email notifications, and an offline interactive Voice AI Assistant (`Sphere Voice AI`).
+**StudySphere** turns a student's own notes and a teacher's reference PDFs into a closed learning loop:
+
+1. **Upload notes**: PDFs are indexed for grounded, cited answers (RAG over ChromaDB + BGE embeddings).
+2. **Plan**: the AI builds a 6-day exam-prep sprint with daily tasks and a Day 5 gateway exam.
+3. **Test**: exams are generated from the same material and graded instantly.
+4. **Diagnose**: wrong answers are mapped to weak concepts.
+5. **Remember**: weak concepts go into an FSRS spaced-repetition review queue, which feeds the next sprint.
+
+Students and teachers can drive the whole loop by voice (`Sphere Voice AI`), and it can run fully offline with a local Ollama model, so student data never leaves the school's machine.
+
+> **Origin and Ryze Hacks 2026 disclosure:** StudySphere began as an internship project built for corporate trainees (July–September 2026). For Ryze Hacks 2026 (Dec 10–17) we re-targeted it at students and teachers and added new features during the event; the commit history shows what was built when.
 
 ---
 
 ## ✨ Key Features
 
 - 🔐 **Multi-Role Authentication & Access Control**:
-  - Distinct portals for **Trainee**, **Manager**, and **Admin**.
+  - Distinct portals for **Students** and **Teachers** (admin role).
   - User registration, login, profile management, and accommodation requests.
   - Facial recognition descriptor support for biometric user verification.
 
 - 📊 **Interactive Executive Dashboard & Analytics**:
-  - Real-time KPIs for active trainees, completed exams, assignees, and sprint progress.
-  - Trainee grade breakdowns, score distributions, and performance history.
+  - Real-time KPIs for active students, completed exams, assignees, and sprint progress.
+  - Student grade breakdowns, score distributions, and performance history.
 
 - 📥 **Document Ingestion & Semantic RAG Engine**:
   - Ingest PDF documents with automatic layout preservation and OCR fallback.
@@ -30,16 +40,16 @@ The **Talent Management Platform for Employee Performance and Career Growth** is
 - 🎙️ **Sphere Voice AI Assistant**:
   - Real-time voice query input (Speech-to-Text) with live audio visualizer.
   - Text-to-Speech (TTS) automated answer readout.
-  - Dynamic tool calling to fetch trainee metrics, list exams, create training announcements, or trigger exam generation directly via voice.
+  - Dynamic tool calling to fetch student metrics, list exams, create class announcements, or trigger exam generation directly via voice.
 
 - 📝 **AI Exam & Sprint Study Plan Generator**:
   - Automatically construct multi-question exams from single or combined PDF reference documents.
   - Generate 6-day Sprint study plans with daily tasks, reference materials, and Day 5 Gateway Exams.
-  - Instant grading, score submission, and trainee performance reporting.
+  - Instant grading, score submission, and student performance reporting.
 
 - 📢 **Email Notifications Service**:
   - Automated credential delivery for new user registrations.
-  - Instant SMTP broadcasts for corporate announcements and assigned exams.
+  - Instant SMTP broadcasts for class announcements and assigned exams.
 
 - 🖥️ **System Info & Hardware Diagnostics**:
   - Real-time system monitoring (CPU/GPU utilization, memory, vectorstore status).
@@ -49,7 +59,7 @@ The **Talent Management Platform for Employee Performance and Career Growth** is
 ## 📂 Project Architecture
 
 ```
-Talent-Management-Platform/
+StudySphere/
 ├── app.py                     # Entry point for the Flask MVC web application
 ├── requirements.txt           # Python package dependencies
 ├── .env.example               # Environment template configuration file
@@ -71,7 +81,7 @@ Talent-Management-Platform/
 │   ├── users.py               # SQLite user database, auth, & face descriptors
 │   ├── exams.py               # Exam schema, scoring, & assignment handling
 │   ├── sprints.py             # 6-day Sprint study plan generator & manager
-│   ├── student_performance.py # Trainee analytics & score aggregations
+│   ├── student_performance.py # Student analytics & score aggregations
 │   ├── ingest.py              # PDF extraction, OCR fallback, & text chunking
 │   ├── embeddings.py          # Sentence-Transformers embedding wrapper
 │   ├── vectorstore.py         # ChromaDB index operations, search, & stats

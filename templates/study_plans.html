@@ -1,6 +1,6 @@
 {% extends base_template|default("base.html") %}
 
-{% block title %}Study Plans Administration - Talent Management Platform for Employee Performance and Career Growth{% endblock %}
+{% block title %}Study Plans Administration - StudySphere{% endblock %}
 
 {% block head %}
 <style>
@@ -136,7 +136,7 @@
                 <th>Title & Domain</th>
                 <th>Description</th>
                 <th>Created By</th>
-                <th>Enrolled Trainees</th>
+                <th>Enrolled Students</th>
                 <th style="text-align: right;">Actions</th>
             </tr>
         </thead>
@@ -171,10 +171,10 @@
     </table>
 </div>
 
-<!-- Trainee Study Progression Dashboard -->
+<!-- Student Study Progression Dashboard -->
 <div class="ts-card" style="padding: 1.25rem;">
     <div style="font-size: 0.95rem; font-weight: 700; color: var(--ts-text); margin-bottom: 0.2rem;">
-        🎯 Trainee Study Progression Dashboard
+        🎯 Student Study Progression Dashboard
     </div>
     <div style="font-size: 0.8rem; color: var(--ts-text-secondary); margin-bottom: 1rem;">
         Track sequential day-by-day learning metrics, exam scores, and mock interview performance across all enrolled trainees.
@@ -183,7 +183,7 @@
     <table class="ts-table">
         <thead>
             <tr>
-                <th>Trainee</th>
+                <th>Student</th>
                 <th>Email</th>
                 <th>Study Plan</th>
                 <th>Current Progress</th>
@@ -256,7 +256,7 @@
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
                 <div>
-                    <label style="font-weight: 600; display: block; margin-bottom: 0.3rem;">Target Trainee Domain:</label>
+                    <label style="font-weight: 600; display: block; margin-bottom: 0.3rem;">Target Student Domain:</label>
                     <select id="newPlanDomain" class="sp-select">
                         <option value="python">Python Engineering</option>
                         <option value="general">General</option>
@@ -309,7 +309,7 @@
     </div>
 </div>
 
-<!-- Modal 3: Assign Study Plan to Trainee -->
+<!-- Modal 3: Assign Study Plan to Student -->
 <div id="assignModal" class="sp-modal-backdrop" style="display: none;">
     <div class="sp-modal-content">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--ts-border); padding-bottom: 0.75rem; margin-bottom: 1rem;">
@@ -321,14 +321,14 @@
 
         <div class="sp-assign-all-box" style="margin-bottom: 1rem; padding: 0.75rem; border-radius: 8px; background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.25); display: flex; align-items: center; justify-content: space-between;">
             <div>
-                <div style="font-weight: 700; font-size: 0.85rem; color: var(--ts-text);">🌐 Assign to ALL Trainees</div>
-                <div style="font-size: 0.75rem; color: var(--ts-text-secondary);">Enroll all registered trainees in this study plan</div>
+                <div style="font-weight: 700; font-size: 0.85rem; color: var(--ts-text);">🌐 Assign to ALL Students</div>
+                <div style="font-size: 0.75rem; color: var(--ts-text-secondary);">Enroll all registered students in this study plan</div>
             </div>
             <input type="checkbox" id="assignAllCheckbox" onchange="toggleAssignAll(this)" style="width: 18px; height: 18px; cursor: pointer;">
         </div>
 
         <div style="margin-bottom: 1rem;">
-            <label style="font-weight: 600; display: block; margin-bottom: 0.3rem;">Or Select Specific Trainees (Hold Ctrl/Cmd for multi-select):</label>
+            <label style="font-weight: 600; display: block; margin-bottom: 0.3rem;">Or Select Specific Students (Hold Ctrl/Cmd for multi-select):</label>
             <select id="assignTraineeId" multiple class="sp-select" style="height: 130px;">
                 {% for t in all_trainees %}
                 <option value="{{ t.employee_id }}">{{ t.full_name }} ({{ t.email }}) - {{ t.domain|capitalize }}</option>
@@ -468,7 +468,7 @@
 
         if (!planId) return;
         if (!assignAll && selectedUserIds.length === 0) {
-            alert('Please select at least one trainee or check "Assign to ALL Trainees".');
+            alert('Please select at least one student or check "Assign to ALL Students".');
             return;
         }
 
@@ -480,7 +480,7 @@
             });
             const data = await res.json();
             if (data.status === 'success') {
-                alert(`✓ Study Plan assigned successfully to ${data.assigned_count} trainee(s)!`);
+                alert(`✓ Study Plan assigned successfully to ${data.assigned_count} student(s)!`);
                 window.location.reload();
             } else {
                 alert('Failed to assign study plan.');
