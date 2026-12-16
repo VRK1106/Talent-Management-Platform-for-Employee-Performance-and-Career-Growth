@@ -43,6 +43,14 @@ CHROMA_DB_PATH: str = _get_str("CHROMA_DB_PATH", "./chroma_db")
 CHROMA_COLLECTION: str = _get_str("CHROMA_COLLECTION", "talent_sphere_docs")
 CHROMA_HOST: str = _get_str("CHROMA_HOST", "localhost")
 CHROMA_PORT: int = _get_int("CHROMA_PORT", 8001)
+# "server": connect to a separate `chroma run` process (run.py starts one).
+# "embedded": keep the index on disk inside this process (single-container deploys).
+CHROMA_MODE: str = _get_str("CHROMA_MODE", "server").lower()
+
+# --- Public demo -----------------------------------------------------------
+# DEMO_MODE=1 shows the demo logins on the sign-in page and blocks destructive
+# admin actions (wipe data, delete users/documents, edit accounts).
+DEMO_MODE: bool = _get_str("DEMO_MODE", "0").lower() in ("1", "true", "yes")
 
 # --- Chunking --------------------------------------------------------------
 CHUNK_SIZE: int = _get_int("CHUNK_SIZE", 800)

@@ -382,8 +382,12 @@
     </form>
 
     <div style="text-align: center; margin-top: 24px; font-size: 11px; color: var(--plum-soft); line-height: 1.5; border-top: 1px dashed #F0E9FB; padding-top: 16px;">
-        🔑 Demo credentials:<br>
-        <b>admin</b> / <b>admin123</b> &nbsp;|&nbsp; <b>emp01</b> / <b>jane1234</b>
+        {% if DEMO_MODE %}
+        🔑 Demo logins:<br>
+        Student: <b>student</b> / <b>learn-demo</b> &nbsp;|&nbsp; Teacher: <b>teacher</b> / <b>teach-demo</b>
+        {% else %}
+        Ask your teacher for your User ID and password.
+        {% endif %}
     </div>
   </div>
 </div>

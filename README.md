@@ -163,6 +163,38 @@ python app.py
 The application will initialize SQLite databases (`users.db`, `exams.db`) and open at:
 👉 **`http://localhost:5000`** (or `http://127.0.0.1:5000`)
 
+### Step 6 (optional): Load the demo data
+
+```bash
+python seed_demo.py
+```
+
+This creates a ready-to-explore demo: a Week 1 "AI Foundations" sprint built from the four sample PDFs in `demo/documents`, a graded practice quiz with two wrong answers (so weak concepts and review cards appear), five days of Exam Stress Mode check-ins, and two logins:
+
+| Role | User ID | Password |
+|---|---|---|
+| Student | `student` | `learn-demo` |
+| Teacher | `teacher` | `teach-demo` |
+
+It is safe to run more than once. It also replaces the built-in `admin` / `admin123` password with a random one.
+
+---
+
+## ☁️ Public Demo Deployment (Docker)
+
+The `Dockerfile` runs everything in one container: the Flask app, an on-disk Chroma index (`CHROMA_MODE=embedded`), the small CPU embedding model `BAAI/bge-small-en-v1.5`, and `DEMO_MODE=1`. Demo mode shows the demo logins on the sign-in page and blocks actions that would wipe shared data. The demo is re-seeded on every start.
+
+**Hugging Face Spaces (free, recommended):** create a Space with the **Docker** SDK, push this repository to it, and add two secrets under *Settings → Variables and secrets*: `GROQ_API_KEY` and `SECRET_KEY` (any long random string). The app listens on port `7860`.
+
+**Render:** create a *Web Service* from this repository with runtime **Docker**, and set the same two environment variables. A free 512 MB instance is tight for PyTorch, so pick at least 1 GB of RAM.
+
+**Locally:**
+
+```bash
+docker build -t studysphere-demo .
+docker run -p 7860:7860 -e GROQ_API_KEY=your_key -e SECRET_KEY=change-me studysphere-demo
+```
+
 ---
 
 ## 📄 License & Maintainer

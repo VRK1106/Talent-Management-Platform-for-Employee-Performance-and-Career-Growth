@@ -28,18 +28,21 @@ import chromadb
 from chromadb.api import ClientAPI
 from chromadb.api.models.Collection import Collection
 
-from src.config import CHROMA_COLLECTION, CHROMA_HOST, CHROMA_PORT
+from src.config import CHROMA_COLLECTION, CHROMA_DB_PATH, CHROMA_HOST, CHROMA_MODE, CHROMA_PORT
 
 import threading
 _chroma_lock = threading.RLock()
 _client_instance = None
 
 def get_client() -> ClientAPI:
-    """Return a global singleton Chroma HttpClient connecting over HTTP."""
+    """Return the global Chroma client: HTTP server by default, on-disk when CHROMA_MODE=embedded."""
     global _client_instance
     with _chroma_lock:
         if _client_instance is None:
-            _client_instance = chromadb.HttpClient(host=CHROMA_HOST, port=CHROMA_PORT)
+            if CHROMA_MODE == "embedded":
+                _client_instance = chromadb.PersistentClient(path=CHROMA_DB_PATH)
+            else:
+                _client_instance = chromadb.HttpClient(host=CHROMA_HOST, port=CHROMA_PORT)
         return _client_instance
 
 

@@ -108,6 +108,22 @@ app = Flask(__name__, static_folder='assets', static_url_path='/assets')
 app.jinja_env.globals['REWRITE_LANGUAGES'] = REWRITE_LANGUAGES
 # Display names for stored role values (the stored values stay 'trainee' / 'admin')
 app.jinja_env.globals['ROLE_LABELS'] = {'trainee': 'Student', 'admin': 'Teacher'}
+from src.config import DEMO_MODE
+app.jinja_env.globals['DEMO_MODE'] = DEMO_MODE
+
+# In the public demo, visitors share the demo accounts, so actions that destroy shared
+# data or lock others out are refused.
+_DEMO_BLOCKED_PREFIXES = ('/admin/kill/', '/admin/logs/clear', '/ingest/reset/execute', '/ingest/delete',
+                          '/user_management/delete', '/user_management/edit')
+
+@app.before_request
+def _demo_mode_guard():
+    if DEMO_MODE and request.method == 'POST' and request.path.startswith(_DEMO_BLOCKED_PREFIXES):
+        msg = "This action is turned off in the public demo so everyone keeps the same sample data."
+        if request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({'status': 'error', 'message': msg}), 403
+        flash(msg)
+        return flask_redirect(request.referrer or url_for('dashboard'))
 from datetime import timedelta
 app.secret_key = os.environ.get('SECRET_KEY', 'tsm_super_secret_key_123!')
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(hours=24)
