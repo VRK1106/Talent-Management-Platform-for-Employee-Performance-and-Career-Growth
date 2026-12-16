@@ -3849,4 +3849,85 @@
     }
 
 </script>
+{# Explain simpler / translate: adds a small toolbar under every assistant answer. #}
+<style>
+    .rw-bar { margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+    .rw-bar button, .rw-bar select { font: inherit; font-size: 0.74rem; padding: 0.22rem 0.55rem; border-radius: 6px;
+        border: 1px solid var(--ts-border); background: transparent; color: var(--ts-text-secondary); cursor: pointer; }
+    .rw-bar button:hover { color: var(--ts-primary); border-color: var(--ts-primary); }
+    .rw-bar button:focus-visible, .rw-bar select:focus-visible { outline: 3px solid var(--ts-primary); outline-offset: 2px; }
+    .rw-bar button[disabled] { opacity: 0.5; cursor: wait; }
+    .rw-out { margin-top: 0.5rem; padding: 0.6rem 0.75rem; border-radius: 8px; border-left: 3px solid var(--ts-primary);
+        background: rgba(99, 102, 241, 0.07); font-size: 0.86rem; line-height: 1.55; white-space: pre-wrap; color: var(--ts-text); }
+    .rw-out:empty { display: none; }
+    .rw-out .rw-tag { display: block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--ts-primary); margin-bottom: 0.25rem; }
+</style>
+<template id="rwBarTpl">
+    <div class="rw-bar">
+        <button type="button" data-mode="simpler" aria-label="Explain this answer more simply">🧒 Explain simpler</button>
+        <select class="rw-lang" aria-label="Language for simpler explanation or translation">
+            {% for lang in REWRITE_LANGUAGES %}<option value="{{ lang }}">{{ lang }}</option>{% endfor %}
+        </select>
+        <button type="button" data-mode="translate" aria-label="Translate this answer into the selected language">🌐 Translate</button>
+    </div>
+    <div class="rw-out" aria-live="polite"></div>
+</template>
+<script>
+(function () {
+    // Re-run safe: the SPA router re-executes inline scripts on every navigation.
+    if (window.__rwObserver) { window.__rwObserver.disconnect(); window.__rwObserver = null; }
+    const box = document.getElementById('chatMessages');
+    const tpl = document.getElementById('rwBarTpl');
+    if (!box || !tpl) return;
+
+    function attach(row) {
+        const bubble = row.querySelector(':scope > .message-bubble');
+        if (!bubble || bubble.querySelector('.rw-bar')) return;
+        bubble.appendChild(tpl.content.cloneNode(true));
+    }
+    box.querySelectorAll('.message-row.assistant').forEach(attach);
+    window.__rwObserver = new MutationObserver(muts => muts.forEach(m => m.addedNodes.forEach(n => {
+        if (n.nodeType === 1 && n.matches('.message-row.assistant')) attach(n);
+    })));
+    window.__rwObserver.observe(box, { childList: true });
+
+    if (box.dataset.rwBound) return;  // click handler lives on the box element; bind once
+    box.dataset.rwBound = '1';
+    box.addEventListener('click', async function (e) {
+        const btn = e.target.closest('.rw-bar button[data-mode]');
+        if (!btn) return;
+        const bubble = btn.closest('.message-bubble');
+        const source = bubble.querySelector('.message-text');
+        const out = bubble.querySelector('.rw-out');
+        const text = (source ? source.innerText : '').trim();
+        if (!text || /^thinking\.*$/i.test(text)) return;
+        const mode = btn.dataset.mode;
+        const language = bubble.querySelector('.rw-lang').value;
+        const buttons = bubble.querySelectorAll('.rw-bar button');
+        buttons.forEach(b => b.disabled = true);
+        out.textContent = mode === 'simpler' ? 'Making it simpler…' : 'Translating…';
+        try {
+            const res = await fetch('/assistant/rewrite', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: text.slice(0, 8000), mode: mode, language: language })
+            });
+            const data = await res.json();
+            out.textContent = '';
+            const tag = document.createElement('span');
+            tag.className = 'rw-tag';
+            tag.textContent = mode === 'simpler'
+                ? 'Simpler explanation' + (language !== 'English' ? ' · ' + language : '')
+                : 'Translation · ' + language;
+            out.appendChild(tag);
+            out.appendChild(document.createTextNode(data.status === 'success' ? data.text : (data.message || 'Could not rewrite this answer.')));
+        } catch (err) {
+            out.textContent = 'Could not reach the assistant. Check your connection and try again.';
+        } finally {
+            buttons.forEach(b => b.disabled = false);
+        }
+    });
+})();
+</script>
+
 {% endblock %}

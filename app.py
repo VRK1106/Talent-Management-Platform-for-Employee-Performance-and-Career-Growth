@@ -76,7 +76,7 @@ from src.chats import (
 )
 from src.config import EMBEDDING_MODEL, DOCUMENTS_DIR
 from src.vectorstore import stats, get_source_chunks, search, get_collection, add_ephemeral_chunks, search_ephemeral, delete_ephemeral_collection
-from src.llm import list_local_models, generate_chat_answer, generate_rag_answer, GROQ_API_KEY, analyze_proctor_image, transcribe_audio_whisper
+from src.llm import list_local_models, generate_chat_answer, generate_rag_answer, GROQ_API_KEY, analyze_proctor_image, transcribe_audio_whisper, REWRITE_LANGUAGES
 from src.concept_map import get_personalized_suggestions, get_ephemeral_document_text
 from src.student_performance import detect_performance_query, get_student_performance_context, get_aggregate_performance_context
 from src.fsrs_scheduler import init_fsrs_db, get_due_and_new_counts, get_next_card, process_review, get_stats
@@ -103,6 +103,7 @@ def get_all_available_documents() -> list[str]:
     return sorted(list(docs_set))
 
 app = Flask(__name__, static_folder='assets', static_url_path='/assets')
+app.jinja_env.globals['REWRITE_LANGUAGES'] = REWRITE_LANGUAGES
 from datetime import timedelta
 app.secret_key = os.environ.get('SECRET_KEY', 'tsm_super_secret_key_123!')
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(hours=24)
@@ -2550,6 +2551,24 @@ def before_request_cleanup():
                             delete_chat_session(s["session_id"])
                 except Exception:
                     pass
+
+@app.route('/assistant/rewrite', methods=['POST'])
+@login_required
+def assistant_rewrite():
+    """Explain an assistant answer more simply, or translate it, for the student reading it."""
+    from src.llm import rewrite_for_student
+    payload = request.get_json(silent=True) or {}
+    text = payload.get('text')
+    mode = payload.get('mode')
+    language = payload.get('language') or 'English'
+    if not isinstance(text, str) or not text.strip() or len(text) > 8000:
+        return jsonify({'status': 'error', 'message': 'Answer text is missing or too long (max 8000 characters).'}), 400
+    if mode not in ('simpler', 'translate'):
+        return jsonify({'status': 'error', 'message': "mode must be 'simpler' or 'translate'."}), 400
+    if language not in REWRITE_LANGUAGES:
+        return jsonify({'status': 'error', 'message': 'Unsupported language.'}), 400
+    result = rewrite_for_student(text.strip(), mode, language)
+    return jsonify({'status': 'success', 'text': result})
 
 @app.route('/assistant/upload_ephemeral', methods=['POST'])
 @login_required

@@ -299,6 +299,34 @@ def generate_chat_answer(prompt: str, model_name: str, system_instruction: str |
     return last_error if last_error else "Error connecting to Groq API."
 
 
+# Languages offered by the "Explain simpler / translate" buttons in the AI assistant.
+REWRITE_LANGUAGES = ["English", "Hindi", "Tamil", "Telugu", "Kannada", "Malayalam", "Bengali", "Marathi",
+                     "Spanish", "French", "German", "Arabic", "Chinese", "Japanese"]
+
+
+def rewrite_for_student(text: str, mode: str, language: str = "English",
+                        model_name: str = "llama-3.3-70b-versatile") -> str:
+    """Re-explain an assistant answer for a student: mode 'simpler' lowers the reading level,
+    mode 'translate' translates it into `language`. Facts must stay the same."""
+    if mode not in ("simpler", "translate"):
+        raise ValueError("mode must be 'simpler' or 'translate'")
+    if language not in REWRITE_LANGUAGES:
+        raise ValueError("unsupported language")
+    if mode == "simpler":
+        system = (
+            "You re-explain study material for a 12-year-old student. Use short sentences and everyday words. "
+            "Explain any technical term the first time you use it. Add one small real-life example. "
+            "Keep every fact from the original; do not add new facts. "
+            f"Write in {language}. Output only the explanation, in plain text with short paragraphs or bullets."
+        )
+    else:
+        system = (
+            f"You translate study material into {language} for a student. Keep the meaning, facts, numbers, "
+            "code and technical names exact. Use simple, natural wording. Output only the translation."
+        )
+    return generate_chat_answer(f"Original answer:\n\n{text}", model_name=model_name, system_instruction=system)
+
+
 def generate_rag_answer_stream(query: str, chunks: list[dict[str, Any]], model_name: str):
     """Yield chunks of text generated using retrieved document contexts via Groq API."""
     if not chunks:
