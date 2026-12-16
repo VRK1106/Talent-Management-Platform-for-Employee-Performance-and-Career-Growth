@@ -1,0 +1,10 @@
+# Never rewrite line endings in binary files
+*.pdf binary
+*.png binary
+*.jpg binary
+*.db binary
+
+# Files read inside Linux containers keep LF endings
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+*.sh text eol=lf
